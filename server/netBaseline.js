@@ -71,7 +71,9 @@ const EVENT_RE = /^(new|changed|absent):(mac:[0-9a-f:]{17}|ip:[0-9.]{7,15})(:[0-
    a moment T: it is a CUMULATIVE registry, one record per device (MAC
    key), which never loses a device except through "Forget". */
 const FIELD_NAMES = ["name", "type", "owner", "notes", "trusted"];
-const DEVICE_TYPES = ["router", "computer", "laptop", "phone", "tablet", "tv", "printer", "nas", "camera", "speaker", "console", "iot", "network", "server", "other"];
+/* 1.182.0 : 33 types (prise, eclairage, climatisation, montre, robot aspirateur...).
+   Un type inconnu d'une ancienne version devient "other". */
+const DEVICE_TYPES = ["router", "network", "computer", "laptop", "server", "nas", "printer", "printer3d", "phone", "tablet", "watch", "tv", "media", "speaker", "assistant", "console", "camera", "doorbell", "alarm", "lock", "light", "plug", "aircon", "heating", "shutter", "vacuum", "appliance", "energy", "car", "sensor", "hub", "iot", "other"];
 const MAX_IPS = 20;
 const MAX_NETWORKS = 20;
 const MAX_SEENBY = 20;

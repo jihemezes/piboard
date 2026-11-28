@@ -111,6 +111,9 @@ ok("l'ancien export de B ne ressuscite pas le NAS", !plan.added.some((x) => x.ke
 console.log("== fichier invalide / CSV ==");
 assert.throws(() => reg.planMerge(A, {}, { format: "autre" }), /not a PiBoard/); n++;
 ok("types reconnus en francais", reg.normalizeType("Imprimante") === "printer" && reg.normalizeType("box") === "router");
+ok("nouveaux types (1.182.0)", ["Climatisation", "Prise connectée", "Lampe", "Montre", "Robot aspirateur"].map(reg.normalizeType).join() === "aircon,plug,light,watch,vacuum");
+ok("33 types, autre en dernier", nb.DEVICE_TYPES.length === 33 && nb.DEVICE_TYPES[32] === "other");
+ok("type saisi conserve", reg.setFields(A, "mac:" + H.tv.mac, { type: "vacuum" }, T3).baseline.hosts["mac:" + H.tv.mac].fields.type.v === "vacuum");
 const ex = reg.csvExtras(A);
 ok("colonnes CSV du referentiel", ex["mac:" + H.tv.mac].deviceType === "tv" && ex["mac:" + H.tv.mac].trusted === "oui");
 const back = reg.applyCsvExtras(A, { ["mac:" + H.tv.mac]: { owner: "Salon", trusted: "non" } }, "2026-11-06T10:00:00.000Z");

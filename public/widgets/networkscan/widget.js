@@ -49,8 +49,39 @@
 
   /* 1.181.0 - Types d'appareils de la fiche / record device types */
   const TYPE_ICONS = {
-    router: "📶", computer: "🖥️", laptop: "💻", phone: "📱", tablet: "📲", tv: "📺", printer: "🖨️",
-    nas: "🗄️", camera: "📷", speaker: "🔊", console: "🎮", iot: "💡", network: "🔀", server: "🧰", other: "🔹"
+    router: "📶",
+    network: "🔀",
+    computer: "🖥️",
+    laptop: "💻",
+    server: "🧰",
+    nas: "🗄️",
+    printer: "🖨️",
+    printer3d: "🏗️",
+    phone: "📱",
+    tablet: "📲",
+    watch: "⌚",
+    tv: "📺",
+    media: "🎬",
+    speaker: "🔊",
+    assistant: "🗣️",
+    console: "🎮",
+    camera: "📷",
+    doorbell: "🔔",
+    alarm: "🚨",
+    lock: "🔐",
+    light: "💡",
+    plug: "🔌",
+    aircon: "❄️",
+    heating: "🌡️",
+    shutter: "🪟",
+    vacuum: "🧹",
+    appliance: "🧺",
+    energy: "⚡",
+    car: "🚗",
+    sensor: "📟",
+    hub: "🏠",
+    iot: "📡",
+    other: "🔹"
   };
   const TYPES = Object.keys(TYPE_ICONS);
 

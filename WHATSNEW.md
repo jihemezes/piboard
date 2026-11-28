@@ -32,6 +32,22 @@
 
 # Nouveautes / What's new
 
+## 1.182.0
+
+**Analyse réseau : bien plus de types d'appareils**
+
+La fiche d'un appareil propose maintenant 33 types, chacun avec son icône : climatisation, prise connectée,
+éclairage, montre connectée, robot aspirateur, thermostat, volet, serrure, sonnette, alarme, électroménager,
+borne de recharge, imprimante 3D, assistant vocal et bien d'autres.
+
+---
+
+**Network scan: many more device types**
+
+A device's record now offers 33 types, each with its icon: air conditioning, smart plug, lighting, smartwatch,
+robot vacuum, thermostat, shutter, lock, doorbell, alarm, household appliance, charging point, 3D printer,
+voice assistant and many more.
+
 ## 1.181.0
 
 **Analyse réseau : un vrai référentiel de vos appareils, partagé entre vos PiBoard**

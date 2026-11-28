@@ -505,7 +505,25 @@ const TYPE_WORDS = {
   nas: ["nas", "stockage", "storage"], camera: ["camera", "caméra", "webcam"], speaker: ["speaker", "enceinte", "haut-parleur"],
   console: ["console", "jeu", "game"], iot: ["iot", "objet", "objet connecte", "objet connecté", "domotique", "smart"],
   network: ["network", "reseau", "réseau", "switch", "wifi", "borne", "repeteur", "répéteur", "access point"],
-  server: ["server", "serveur", "raspberry", "pi"], other: ["other", "autre"]
+  server: ["server", "serveur", "raspberry", "pi"], other: ["other", "autre"],
+  printer3d: ["printer3d", "imprimante 3d", "3d printer", "imprimante3d", "bambu"],
+  watch: ["watch", "montre", "montre connectee", "montre connectée", "smartwatch"],
+  media: ["media", "multimedia", "multimédia", "box tv", "apple tv", "chromecast", "lecteur"],
+  assistant: ["assistant", "assistant vocal", "alexa", "google home", "homepod"],
+  doorbell: ["doorbell", "sonnette", "interphone", "visiophone"],
+  alarm: ["alarm", "alarme", "securite", "sécurité", "security"],
+  lock: ["lock", "serrure", "serrure connectee", "serrure connectée"],
+  light: ["light", "lampe", "eclairage", "éclairage", "lumiere", "lumière", "ampoule", "bulb", "lamp"],
+  plug: ["plug", "prise", "prise connectee", "prise connectée", "smart plug"],
+  aircon: ["aircon", "clim", "climatisation", "climatiseur", "air conditioning", "pompe a chaleur", "pompe à chaleur", "pac"],
+  heating: ["heating", "thermostat", "chauffage", "radiateur", "chaudiere", "chaudière"],
+  shutter: ["shutter", "volet", "store", "volet roulant", "blind"],
+  vacuum: ["vacuum", "aspirateur", "robot aspirateur", "robot", "roomba"],
+  appliance: ["appliance", "electromenager", "électroménager", "lave-linge", "lave-vaisselle", "frigo", "refrigerateur", "réfrigérateur", "four", "seche-linge", "sèche-linge"],
+  energy: ["energy", "energie", "énergie", "compteur", "linky", "solaire", "onduleur", "batterie", "panneau solaire"],
+  car: ["car", "voiture", "borne", "borne de recharge", "vehicule", "véhicule"],
+  sensor: ["sensor", "capteur", "sonde", "detecteur", "détecteur"],
+  hub: ["hub", "box domotique", "passerelle zigbee", "zigbee", "home assistant", "jeedom"]
 };
 function normalizeType(raw) {
   const s = String(raw || "").trim().toLowerCase();

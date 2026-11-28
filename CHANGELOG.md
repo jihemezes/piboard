@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.182.0
+
+- **Analyse réseau, fiche d'un appareil : 33 types au lieu de 15.** Demandés : climatisation, prise connectée,
+  éclairage / lampe, montre connectée, robot aspirateur ; ajoutés aussi : imprimante 3D, lecteur multimédia,
+  assistant vocal, sonnette / interphone, alarme / sécurité, serrure connectée, thermostat / chauffage,
+  volet / store, électroménager, énergie (compteur, solaire, batterie), voiture / borne de recharge, capteur,
+  box domotique. Liste regroupée par usage ; « Objet connecté » devient « Autre objet connecté » (icône 📡,
+  💡 passe à l'éclairage). Les mots en clair de ces types sont reconnus à l'import CSV. Aide FR/EN.
+
 ## 1.181.0
 
 - **Tuile Analyse réseau : référentiel des appareils.** « Mémoriser / Mettre à jour » n'écrase plus la référence
