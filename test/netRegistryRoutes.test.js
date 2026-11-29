@@ -25,6 +25,9 @@ const hosts = [
 ];
 networkScan.getState = () => ({ scanning: false, error: null, result: { cidr: "192.168.1.0/24", gateway: { ip: "192.168.1.1", mac: "aa:aa:aa:00:00:01" }, scannedAt: "2026-11-01T10:00:00.000Z", hosts } });
 
+const hostIdentify = require("../server/hostIdentify");
+hostIdentify.identify = async (h) => ({ type: "tv", model: "Samsung QE55", confidence: 85, alternatives: [], suggestedName: "TV Samsung", evidence: [{ type: "tv", key: "clue.ssdp", vars: { what: "Samsung" } }], sig: "samsung|8001|tv", at: "2026-11-29T10:00:00.000Z" });
+
 (async () => {
   const { start } = require("../server/index.js");
   const srv = await start({ port: 0, host: "127.0.0.1" });
@@ -78,6 +81,17 @@ networkScan.getState = () => ({ scanning: false, error: null, result: { cidr: "1
   r = await fetch(BASE + "/api/network-hosts/import", { method: "POST", headers: { "Content-Type": "text/csv" }, body: "type;identifiant;nom;proprietaire;notes\nmac;a8:bb:cc:00:00:20;;Moi;Dans le salon\n" });
   const imp = await r.json();
   check("CSV relu : champs des fiches", r.status === 200 && imp.fieldsUpdated === 1, JSON.stringify(imp));
+
+  console.log("== Identifier (1.183.0) ==");
+  r = await call("POST", "/api/net-tools/identify", { ip: "192.168.1.20", mac: "a8:bb:cc:00:00:20" });
+  check("identification : resultat et fiche reconnue", r.status === 200 && r.body.type === "tv" && r.body.inRegistry === true && r.body.key === "mac:a8:bb:cc:00:00:20", JSON.stringify(r.body));
+  r = await call("POST", "/api/net-tools/identify", { ip: "8.8.8.8" });
+  check("identification refusee hors reseau local", r.status === 400);
+  r = await call("GET", "/api/network-registry/export");
+  check("resultat garde dans la fiche (voyage avec la fusion)", r.body.devices["mac:a8:bb:cc:00:00:20"].detected && r.body.devices["mac:a8:bb:cc:00:00:20"].detected.model === "Samsung QE55");
+  r = await call("POST", "/api/network-registry/device", { key: "mac:a8:bb:cc:00:00:20", fields: { type: "media" } });
+  const fp = JSON.parse(fs.readFileSync(path.join(process.env.PIBOARD_DATA, "netFingerprints.json"), "utf8"));
+  check("type choisi : empreinte apprise", fp.sigs["samsung|8001|tv"] && fp.sigs["samsung|8001|tv"].type === "media", JSON.stringify(fp));
 
   srv.server.close();
   fs.rmSync(tmp, { recursive: true, force: true });

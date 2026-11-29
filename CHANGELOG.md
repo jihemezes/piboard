@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.183.0
+
+- **Analyse réseau : bouton « 🔎 Identifier ».** Dans la fenêtre d'un appareil, et dans la barre du référentiel
+  pour tous les appareils présents sans type (en série, ~5 s chacun, arrêt possible, liste de propositions à cocher
+  et corriger). Indices recueillis en lecture seule sur le réseau local : mDNS, NetBIOS, DNS ; 30 ports
+  caractéristiques ; titre/serveur web ; API locales sans mot de passe (Shelly `/shelly` et
+  `/rpc/Shelly.GetDeviceInfo`, Tasmota `Status 0`, Chromecast `/setup/eureka_info`, Roku `/query/device-info`) ;
+  SSDP/UPnP (M-SEARCH mis en cache 2 min + description de l'appareil) ; règles par fabricant (Espressif, Tuya,
+  Overkiz…). Résultat : type, modèle, confiance, autres possibilités, liste des indices ; « Appliquer à la fiche »
+  (type et nom proposés, ajout au référentiel si besoin). Résultat gardé dans la fiche (`detected`, fusionné).
+- **Apprentissage** : fixer un type sur un appareil identifié retient son empreinte (fabricant + ports + nom sans
+  numéro de série) et, après deux choix identiques, le fabricant ; stockage `data/netFingerprints.json`.
+- Nouveau `server/hostIdentify.js` (règles pures `infer`), route `POST /api/net-tools/identify` (réseau local
+  uniquement). Tests : `hostIdentify.test.js` (17), routes et tuile complétés. Aide FR/EN.
+
 ## 1.182.0
 
 - **Analyse réseau, fiche d'un appareil : 33 types au lieu de 15.** Demandés : climatisation, prise connectée,

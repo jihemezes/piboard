@@ -296,6 +296,7 @@
           <div class="pwn-base">
             <span class="pwn-base-text">${escapeHtml(text)}</span>
             <button type="button" class="pwn-io-btn pwn-mem-btn${this.confirm === "memorize" ? " pwn-confirm" : ""}" data-act="memorize" ${noHost ? "disabled" : ""} title="${escapeHtmlAttr(i18n.t("netscan.baseMemorizeTitle"))}">${escapeHtml(memLabel)}</button>
+            ${b ? `<button type="button" class="pwn-io-btn" data-act="identifyall" title="${escapeHtmlAttr(i18n.t("netscan.id.allTitle"))}">🔎 ${escapeHtml(i18n.t("netscan.id.all"))}</button>` : ""}
             <button type="button" class="pwn-io-btn${this.view === "log" ? " pwn-on" : ""}" data-act="log" title="${escapeHtmlAttr(i18n.t("netscan.logTitle"))}">${escapeHtml(i18n.t(this.view === "log" ? "netscan.logBack" : "netscan.log"))}</button>
             ${reset}
           </div>`;
@@ -607,6 +608,7 @@
       const i18n = this.ctx.i18n;
       const data = this.lastData || {};
       try {
+        if (act === "identifyall") { this.identifyAll(); return; }
         if (act === "log") {
           this.view = this.view === "log" ? "list" : "log";
           this.logData = null;
@@ -936,6 +938,7 @@
             <button type="button" class="pwn-hw-btn" data-hw="watch">${esc(t("watch"))}</button>
             <button type="button" class="pwn-hw-btn" data-hw="web">${esc(t("web"))}</button>
             <button type="button" class="pwn-hw-btn" data-hw="wol"${mac && !h.isSelf ? "" : " disabled"}>${esc(t("wol"))}</button>
+            <button type="button" class="pwn-hw-btn pwn-hw-id" data-hw="identify"${h.isSelf ? " disabled" : ""}>🔎 ${esc(t("identify"))}</button>
           </div>
           <div class="pwn-hw-portsline">
             <span>${esc(t("scope"))}</span>
@@ -967,6 +970,210 @@
       if (firstBtn && firstBtn.focus) firstBtn.focus();
     }
 
+    /* ---------- Identifier (1.183.0) / identify ----------
+       Le serveur rassemble des indices (noms, ports caracteristiques, pages
+       web, API locales, annonces UPnP) et propose un type et un nom. Rien
+       n'est applique sans validation.
+       The server gathers clues and proposes a type and a name. Nothing is
+       applied without confirmation. */
+    typeLabel(type) {
+      return type ? (TYPE_ICONS[type] || "") + " " + this.ctx.i18n.t("netscan.type." + type) : this.ctx.i18n.t("netscan.id.unknown");
+    }
+
+    clueText(e) {
+      let txt = this.ctx.i18n.t("netscan.id." + e.key);
+      for (const [k, v] of Object.entries(e.vars || {})) txt = txt.split("{" + k + "}").join(String(v));
+      return txt;
+    }
+
+    async identifyCall(h) {
+      const r = await fetch("/api/net-tools/identify", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ip: h.ip, mac: h.mac || null, vendor: h.vendor || null, hostname: h.hostname || null })
+      });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(out.error || ("status " + r.status));
+      return out;
+    }
+
+    async identifyHost(btn) {
+      const h = this.hw && this.hw.host;
+      if (!h) return;
+      const i18n = this.ctx.i18n;
+      const t = (k) => i18n.t("netscan.id." + k);
+      const body = this.hwCard("identify", "🔎 " + t("title"));
+      body.innerHTML = `<div class="pwn-hw-wait">${escapeHtml(t("running"))}</div>`;
+      if (btn) btn.disabled = true;
+      try {
+        const res = await this.identifyCall(h);
+        if (!this.hw || this.hw.host !== h) return;
+        this.hw.identify = res;
+        body.innerHTML = this.identifyHtml(res, h);
+        // Bouton cree apres l'ouverture : on le relie ici. Button created after opening: wired here.
+        const ap = body.querySelector("[data-hw='idapply']");
+        if (ap) ap.addEventListener("pointerup", (e) => { e.preventDefault(); if (!ap.disabled) this.applyIdentify(ap); });
+      } catch (e) {
+        body.innerHTML = `<div class="pwn-hw-err">${escapeHtml(t("failed") + " " + String(e.message || e))}</div>`;
+      } finally { if (btn) btn.disabled = false; }
+    }
+
+    identifyHtml(res, h) {
+      const i18n = this.ctx.i18n;
+      const t = (k) => i18n.t("netscan.id." + k);
+      const esc = escapeHtml, attr = escapeHtmlAttr;
+      const conf = res.confidence || 0;
+      const level = conf >= 80 ? "high" : conf >= 55 ? "mid" : "low";
+      const head = res.type
+        ? `<div class="pwn-id-best"><b>${esc(this.typeLabel(res.type))}</b>${res.model ? " · " + esc(res.model) : ""} <span class="pwn-id-conf pwn-id-${level}">${esc(t("confidence").replace("{n}", String(conf)))}</span></div>`
+        : `<div class="pwn-id-best">${esc(t("nothing"))}</div>`;
+      const alts = (res.alternatives || []).length
+        ? `<div class="pwn-hw-muted">${esc(t("alternatives"))} ${res.alternatives.map((a) => esc(this.typeLabel(a.type) + " (" + a.confidence + " %)")).join(", ")}</div>` : "";
+      const clues = (res.evidence || []).length
+        ? `<ul class="pwn-id-clues">${res.evidence.map((e) => `<li>${e.type ? `<span class="pwn-id-ct">${TYPE_ICONS[e.type] || "•"}</span>` : "<span class=\"pwn-id-ct\">ℹ︎</span>"} ${esc(this.clueText(e))}</li>`).join("")}</ul>`
+        : `<div class="pwn-hw-muted">${esc(t("noClue"))}</div>`;
+      if (!res.type || !res.key) return head + alts + clues;
+      const hasName = !!h.alias;
+      const opts = TYPES.map((ty) => `<option value="${ty}"${ty === res.type ? " selected" : ""}>${TYPE_ICONS[ty]} ${esc(i18n.t("netscan.type." + ty))}</option>`).join("");
+      return head + alts + clues + `
+          <div class="pwn-id-apply">
+            <label><input type="checkbox" class="pwn-id-usetype" checked> ${esc(t("applyType"))} <select class="pwn-id-type">${opts}</select></label>
+            ${res.suggestedName ? `<label><input type="checkbox" class="pwn-id-usename"${hasName ? "" : " checked"}> ${esc(t(hasName ? "applyNameReplace" : "applyName"))} <input type="text" class="pwn-id-name" maxlength="40" value="${attr(res.suggestedName)}"></label>` : ""}
+            <button type="button" class="pwn-hw-btn on" data-hw="idapply">${esc(t(res.inRegistry ? "apply" : "addAndApply"))}</button>
+          </div>`;
+    }
+
+    /* Applique un resultat : ajout au referentiel si besoin, type, nom.
+       Applies a result: add to the registry if needed, type, name. */
+    async applyResult(host, res, type, name) {
+      if (!res.inRegistry) await this.api("/api/network-baseline/ack", "POST", { keys: [res.key] });
+      if (type) await this.api("/api/network-registry/device", "POST", { key: res.key, fields: { type } });
+      if (name) await this.api("/api/network-hosts", "POST", { mac: host.mac || null, ip: host.ip, name });
+    }
+
+    async applyIdentify(btn) {
+      const h = this.hw && this.hw.host;
+      const res = this.hw && this.hw.identify;
+      if (!h || !res) return;
+      const box = this.hw.back;
+      const t = (k) => this.ctx.i18n.t("netscan.id." + k);
+      const useType = box.querySelector(".pwn-id-usetype");
+      const useName = box.querySelector(".pwn-id-usename");
+      const type = useType && useType.checked ? box.querySelector(".pwn-id-type").value : null;
+      const name = useName && useName.checked ? String(box.querySelector(".pwn-id-name").value || "").trim().slice(0, 40) : null;
+      if (!type && !name) return;
+      try {
+        if (btn) btn.disabled = true;
+        await this.applyResult(h, res, type, name);
+        res.inRegistry = true;
+        if (btn) btn.textContent = t("applied");
+        await this.refresh(false);
+      } catch (e) {
+        if (btn) { btn.disabled = false; btn.textContent = t("failed") + " " + String(e.message || e); }
+      }
+    }
+
+    /* Identification en serie des appareils du referentiel sans type.
+       Batch identification of registry devices without a type. */
+    async identifyAll() {
+      const i18n = this.ctx.i18n;
+      const t = (k) => i18n.t("netscan.id." + k);
+      const esc = escapeHtml, attr = escapeHtmlAttr;
+      const hosts = ((this.lastData && this.lastData.hosts) || []).filter((h) => !h.isSelf && h.status === "known" && h.mac && !(h.reg && h.reg.type));
+      if (!hosts.length) { this.setNote(t("allTyped"), "ok"); return; }
+      this.closeBatch();
+      const back = document.createElement("div");
+      back.className = "pwn-hw-back";
+      back.innerHTML = `
+        <div class="pwn-hw pwn-idb" role="dialog" aria-modal="true" aria-label="${attr(t("allTitleWin"))}">
+          <div class="pwn-hw-head">
+            <div class="pwn-hw-title"><b>🔎 ${esc(t("allTitleWin"))}</b><span class="pwn-idb-prog">0 / ${hosts.length}</span></div>
+            <button type="button" class="pwn-hw-x" data-idb="close" aria-label="${attr(t("close"))}">✕</button>
+          </div>
+          <div class="pwn-hw-muted">${esc(t("allHint"))}</div>
+          <div class="pwn-hw-prog"><div style="width:0%"></div></div>
+          <div class="pwn-idb-list"></div>
+          <div class="pwn-mg-acts">
+            <button type="button" class="pwn-hw-btn" data-idb="stop">${esc(t("stop"))}</button>
+            <button type="button" class="pwn-hw-btn on" data-idb="apply" disabled>${esc(t("applySel"))}</button>
+          </div>
+        </div>`;
+      document.body.appendChild(back);
+      const box = back.querySelector(".pwn-hw");
+      ["pointerdown", "pointerup", "click", "keydown", "contextmenu"].forEach((ty) => box.addEventListener(ty, (e) => e.stopPropagation()));
+      const batch = { back, stopped: false, items: [] };
+      this.idb = batch;
+      box.querySelectorAll("button[data-idb]").forEach((b) => b.addEventListener("pointerup", (e) => {
+        e.preventDefault();
+        if (b.disabled) return;
+        if (b.dataset.idb === "close") this.closeBatch();
+        else if (b.dataset.idb === "stop") { batch.stopped = true; b.disabled = true; }
+        else this.applyBatch(b);
+      }));
+      this.idbKey = (e) => { if (e.key === "Escape") this.closeBatch(); };
+      document.addEventListener("keydown", this.idbKey);
+      const list = box.querySelector(".pwn-idb-list");
+      const prog = box.querySelector(".pwn-idb-prog");
+      const bar = box.querySelector(".pwn-hw-prog > div");
+      for (let k = 0; k < hosts.length; k++) {
+        if (batch.stopped || this.idb !== batch) break;
+        const h = hosts[k];
+        let res = null;
+        try { res = await this.identifyCall(h); } catch (e) { res = null; }
+        if (this.idb !== batch) return;
+        prog.textContent = (k + 1) + " / " + hosts.length;
+        bar.style.width = Math.round((k + 1) * 100 / hosts.length) + "%";
+        const idx = batch.items.length;
+        batch.items.push({ host: h, res });
+        const row = document.createElement("div");
+        row.className = "pwn-idb-row";
+        const ok = res && res.type;
+        const opts = TYPES.map((ty) => `<option value="${ty}"${res && ty === res.type ? " selected" : ""}>${TYPE_ICONS[ty]} ${esc(i18n.t("netscan.type." + ty))}</option>`).join("");
+        row.innerHTML = `
+          <label class="pwn-idb-chk"><input type="checkbox" data-i="${idx}"${ok && res.confidence >= 55 ? " checked" : ""}${ok ? "" : " disabled"}></label>
+          <div class="pwn-idb-who"><b>${esc(this.displayName(h))}</b><span>${esc(h.ip)}${h.vendor ? " · " + esc(h.vendor) : ""}</span></div>
+          ${ok ? `<select class="pwn-idb-type" data-i="${idx}">${opts}</select>
+            <span class="pwn-id-conf pwn-id-${res.confidence >= 80 ? "high" : res.confidence >= 55 ? "mid" : "low"}">${res.confidence} %</span>
+            ${!h.alias && res.suggestedName ? `<input type="text" class="pwn-idb-name" data-i="${idx}" maxlength="40" value="${attr(res.suggestedName)}" title="${attr(t("applyName"))}">` : ""}`
+          : `<span class="pwn-hw-muted">${esc(res ? t("nothing") : t("failed"))}</span>`}
+          ${res && res.evidence && res.evidence.length ? `<div class="pwn-idb-clues">${res.evidence.slice(0, 4).map((e) => esc(this.clueText(e))).join(" · ")}</div>` : ""}`;
+        list.appendChild(row);
+        box.querySelector("[data-idb='apply']").disabled = false;
+      }
+      const stop = box.querySelector("[data-idb='stop']");
+      if (stop) stop.disabled = true;
+    }
+
+    async applyBatch(btn) {
+      const batch = this.idb;
+      if (!batch) return;
+      const i18n = this.ctx.i18n;
+      btn.disabled = true;
+      batch.stopped = true;
+      let n = 0, fail = 0;
+      for (const chk of batch.back.querySelectorAll(".pwn-idb-chk input:checked")) {
+        const i = Number(chk.dataset.i);
+        const it = batch.items[i];
+        if (!it || !it.res) continue;
+        const sel = batch.back.querySelector(`.pwn-idb-type[data-i="${i}"]`);
+        const nm = batch.back.querySelector(`.pwn-idb-name[data-i="${i}"]`);
+        try {
+          await this.applyResult(it.host, it.res, sel ? sel.value : it.res.type, nm ? String(nm.value || "").trim().slice(0, 40) : null);
+          n++;
+        } catch (e) { fail++; }
+      }
+      this.closeBatch();
+      this.setNote(i18n.t("netscan.id.batchDone").replace("{n}", String(n)) + (fail ? " · " + fail + " " + i18n.t("netscan.id.batchFail") : ""), fail ? "err" : "ok");
+      await this.refresh(false);
+    }
+
+    closeBatch() {
+      if (!this.idb) return;
+      this.idb.stopped = true;
+      this.idb.back.remove();
+      this.idb = null;
+      if (this.idbKey) { document.removeEventListener("keydown", this.idbKey); this.idbKey = null; }
+    }
+
     /* ---------- Fiche de l'appareil (1.181.0) / device record ---------- */
     recordHtml(h) {
       const i18n = this.ctx.i18n;
@@ -995,6 +1202,7 @@
             <table class="pwn-hw-tbl pwn-rec-info">
               <tr><td>${esc(t("firstSeen"))}</td><td>${esc(r.firstSeen ? this.formatDateTime(r.firstSeen) : "—")}</td></tr>
               <tr><td>${esc(t("lastSeen"))}</td><td>${esc(r.lastSeen ? this.formatDateTime(r.lastSeen) : "—")}</td></tr>
+              ${r.detected && r.detected.type ? `<tr><td>${esc(t("detected"))}</td><td>${esc(this.typeLabel(r.detected.type) + (r.detected.model ? " · " + r.detected.model : "") + " (" + r.detected.confidence + " %, " + this.formatDateTime(r.detected.at) + ")")}</td></tr>` : ""}
               <tr><td>${esc(t("seenBy"))}</td><td><div class="pwn-hw-chips">${seen}</div></td></tr>
               <tr><td>${esc(t("networks"))}</td><td><div class="pwn-hw-chips">${nets}</div></td></tr>
               <tr><td>${esc(t("ips"))}</td><td><div class="pwn-hw-chips">${ips}</div></td></tr>
@@ -1208,6 +1416,8 @@
 
       if (act === "close") return this.closeHost();
       if (act === "regsave") return this.saveRecord(btn);
+      if (act === "identify") return this.identifyHost(btn);
+      if (act === "idapply") return this.applyIdentify(btn);
       if (act === "copyip" || act === "copymac") {
         const ok = await this.copyText(act === "copyip" ? ip : h.mac);
         if (btn) { const old = btn.textContent; btn.textContent = ok ? t("copied") : t("copyFail"); setTimeout(() => { btn.textContent = old; }, 1500); }
@@ -1408,6 +1618,7 @@
     destroy() {
       this.closeHost();
       this.closeMerge();
+      this.closeBatch();
       clearInterval(this.timer);
       clearTimeout(this.noteTimer);
       clearTimeout(this.confirmTimer);

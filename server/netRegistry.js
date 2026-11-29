@@ -166,6 +166,17 @@ function setFields(state, key, values, now) {
   return next;
 }
 
+/* Memorise le resultat d'une identification dans la fiche.
+   Stores an identification result in the record. */
+function setDetected(state, key, result, now) {
+  const next = nb.clone(state);
+  const self = nb.ensureSelf(next);
+  const r = next.baseline && next.baseline.hosts[key];
+  if (!r || !result) return next;
+  r.detected = { type: result.type || null, model: result.model || null, confidence: result.confidence || 0, at: now || nowIso(), by: self.id, sig: result.sig || null };
+  return next;
+}
+
 function setNetworkName(state, id, name, now) {
   const t = now || nowIso();
   const next = nb.clone(state);
@@ -197,7 +208,7 @@ function exportRegistry(state, now) {
     devices[key] = {
       mac: r.mac, vendor: r.vendor || null, hostname: r.hostname || null, ip: r.ip || null,
       firstSeen: r.firstSeen || null, lastSeen: r.lastSeen || null, at: r.at || null,
-      ips: r.ips || [], networks: r.networks || [], seenBy: r.seenBy || {}, fields: r.fields || {}
+      ips: r.ips || [], networks: r.networks || [], seenBy: r.seenBy || {}, fields: r.fields || {}, detected: r.detected || null
     };
   }
   const deleted = {};
@@ -341,6 +352,7 @@ function mergeRecord(l, r) {
     l.ips.splice(0, l.ips.length - nb.MAX_IPS);
   }
   l.networks = [...new Set([...(l.networks || []), ...(r.networks || [])])].slice(0, nb.MAX_NETWORKS);
+  if (r.detected && (!l.detected || String(r.detected.at) > String(l.detected.at))) l.detected = Object.assign({}, r.detected);
   l.seenBy = l.seenBy || {};
   for (const [id, sb] of Object.entries(r.seenBy || {})) {
     if (!l.seenBy[id] || sb.at > l.seenBy[id].at) l.seenBy[id] = Object.assign({}, sb);
@@ -536,7 +548,7 @@ function normalizeType(raw) {
 module.exports = {
   FORMAT, FORMAT_VERSION,
   relation, newField, unite,
-  syncNames, setFields, setNetworkName, setSelfName,
+  syncNames, setFields, setDetected, setNetworkName, setSelfName,
   exportRegistry, readFile, planMerge, applyMerge,
   csvExtras, applyCsvExtras, normalizeType, lastModified
 };

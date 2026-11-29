@@ -566,6 +566,7 @@ function networkScanPayload(result, scanning, query) {
    PiBoard (sans base centrale). Cumulative per-MAC records, user fields,
    export and merge between PiBoards (no central database). */
 const netRegistry = require("./netRegistry");
+const hostIdentify = require("./hostIdentify");
 
 /* Etat du referentiel, noms de netHosts.json repris (enregistre si besoin).
    Registry state, with netHosts.json names folded in (saved if needed). */
@@ -628,7 +629,18 @@ app.post("/api/network-registry/device", (req, res) => {
   try {
     const b = req.body || {};
     if (!netBaseline.KEY_RE.test(String(b.key))) return res.status(400).json({ error: "bad key" });
-    netBaseline.save(netRegistry.setFields(registryState(), b.key, b.fields || {}));
+    const before = registryState();
+    const next = netRegistry.setFields(before, b.key, b.fields || {});
+    netBaseline.save(next);
+    // 1.183.0 : un type choisi apprend l'empreinte de l'appareil identifie.
+    // A chosen type teaches the identified device's fingerprint.
+    const rec = next.baseline && next.baseline.hosts[b.key];
+    const was = before.baseline && before.baseline.hosts[b.key];
+    const newType = rec && rec.fields && rec.fields.type ? rec.fields.type.v : "";
+    const oldType = was && was.fields && was.fields.type ? was.fields.type.v : "";
+    if (rec && rec.detected && rec.detected.sig && newType && newType !== oldType) {
+      hostIdentify.saveLearned(hostIdentify.learn(hostIdentify.loadLearned(), rec.detected.sig, rec.vendor, newType));
+    }
     res.json({ ok: true });
   } catch (e) { res.status(400).json({ error: String(e.message || e) }); }
 });
@@ -797,6 +809,31 @@ app.post("/api/net-tools/traceroute", async (req, res) => {
   const ip = hostToolIp(req, res); if (!ip) return;
   try { res.json(await hostTools.traceroute(ip)); }
   catch (e) { res.status(500).json({ error: String(e.message || e) }); }
+});
+/* Bouton « Identifier » (1.183.0) : indices locaux en lecture seule,
+   type et nom proposes ; resultat garde dans la fiche du referentiel.
+   "Identify" button: read-only local clues, proposed type and name;
+   result kept in the registry record. */
+app.post("/api/net-tools/identify", async (req, res) => {
+  const ip = hostToolIp(req, res); if (!ip) return;
+  try {
+    const b = req.body || {};
+    const mac = hostTools.normalizeMac(b.mac);
+    const last = networkScan.getState().result;
+    const gw = last && last.gateway ? last.gateway.ip : null;
+    const seen = last && Array.isArray(last.hosts) ? last.hosts.find((h) => h.ip === ip) : null;
+    const result = await hostIdentify.identify({
+      ip, mac,
+      vendor: (seen && seen.vendor) || (mac ? networkScan.vendorForMac(mac) : null) || b.vendor || null,
+      hostname: (seen && seen.hostname) || b.hostname || null,
+      isGateway: gw === ip
+    });
+    const key = mac ? "mac:" + mac : null;
+    const st = registryState();
+    const inRegistry = !!(key && st.baseline && st.baseline.hosts[key]);
+    if (inRegistry && result.type) netBaseline.save(netRegistry.setDetected(st, key, result));
+    res.json(Object.assign({ ok: true, key, inRegistry }, result));
+  } catch (e) { res.status(500).json({ error: String(e.message || e) }); }
 });
 app.post("/api/net-tools/names", async (req, res) => {
   const ip = hostToolIp(req, res); if (!ip) return;

@@ -32,6 +32,25 @@
 
 # Nouveautes / What's new
 
+## 1.183.0
+
+**Analyse réseau : « Identifier » vos appareils mystères**
+
+« Espressif », « Tuya », « OVERKIZ »… Le nouveau bouton 🔎 Identifier interroge l'appareil sur le réseau local
+(noms, ports, page web, API Shelly ou Tasmota, annonces UPnP) et vous propose son type, son modèle et un nom,
+avec les indices qui l'ont mis sur la piste. Un clic applique la proposition à la fiche, et un autre bouton
+identifie d'un coup tous les appareils encore sans type. PiBoard retient vos corrections pour les appareils
+semblables.
+
+---
+
+**Network scan: "Identify" your mystery devices**
+
+"Espressif", "Tuya", "OVERKIZ"… The new 🔎 Identify button queries the device on the local network (names,
+ports, web page, Shelly or Tasmota API, UPnP announcements) and proposes its type, model and a name, with the
+clues that led there. One click applies the proposal to the record, and another button identifies every
+device still without a type at once. PiBoard remembers your corrections for similar devices.
+
 ## 1.182.0
 
 **Analyse réseau : bien plus de types d'appareils**

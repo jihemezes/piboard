@@ -169,6 +169,17 @@ function sanitizeRecord(v, str, iso) {
       if (ID_RE.test(id) && sb && iso(sb.at)) rec.seenBy[id] = { name: str(sb.name, 40) || id, at: sb.at };
     }
   }
+  // 1.183.0 : resultat du bouton « Identifier » (voyage avec la fusion).
+  // Result of the "Identify" button (travels with the merge).
+  if (v.detected && typeof v.detected === "object" && iso(v.detected.at)) {
+    const d = v.detected;
+    rec.detected = {
+      type: DEVICE_TYPES.includes(d.type) ? d.type : null,
+      model: str(d.model, 60),
+      confidence: Math.max(0, Math.min(100, Number(d.confidence) || 0)),
+      at: d.at, by: str(d.by, 15), sig: str(d.sig, 200)
+    };
+  }
   if (v.fields && typeof v.fields === "object") {
     for (const f of FIELD_NAMES) {
       const clean = sanitizeField(v.fields[f], str, iso, f === "notes" ? 500 : f === "name" ? 40 : 60);
@@ -410,6 +421,7 @@ function annotate(state, hosts, aliases, opts) {
         owner: f.owner ? f.owner.v || null : null,
         notes: f.notes ? f.notes.v || null : null,
         trusted: !!(f.trusted && f.trusted.v === true),
+        detected: r.detected || null,
         firstSeen: r.firstSeen || null,
         lastSeen: r.lastSeen || null,
         networks: (r.networks || []).map((id) => ({ id, name: netName(state, id) })),
