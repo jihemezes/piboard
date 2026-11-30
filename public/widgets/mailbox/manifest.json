@@ -1,6 +1,6 @@
 {
   "id": "mailbox",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "name": {
     "en": "Mailbox",
     "fr": "Courriel"
@@ -47,7 +47,9 @@
           },
           "fills": {
             "host": "imap.free.fr",
-            "port": 993
+            "port": 993,
+            "security": "tls",
+            "certCheck": "strict"
           }
         },
         {
@@ -58,7 +60,9 @@
           },
           "fills": {
             "host": "imap.orange.fr",
-            "port": 993
+            "port": 993,
+            "security": "tls",
+            "certCheck": "strict"
           }
         },
         {
@@ -69,7 +73,9 @@
           },
           "fills": {
             "host": "ssl0.ovh.net",
-            "port": 993
+            "port": 993,
+            "security": "tls",
+            "certCheck": "strict"
           }
         },
         {
@@ -80,7 +86,9 @@
           },
           "fills": {
             "host": "imap.gmail.com",
-            "port": 993
+            "port": 993,
+            "security": "tls",
+            "certCheck": "strict"
           }
         },
         {
@@ -91,7 +99,9 @@
           },
           "fills": {
             "host": "imap.mail.yahoo.com",
-            "port": 993
+            "port": 993,
+            "security": "tls",
+            "certCheck": "strict"
           }
         },
         {
@@ -102,7 +112,9 @@
           },
           "fills": {
             "host": "imap.mail.me.com",
-            "port": 993
+            "port": 993,
+            "security": "tls",
+            "certCheck": "strict"
           }
         },
         {
@@ -113,7 +125,9 @@
           },
           "fills": {
             "host": "imap.laposte.net",
-            "port": 993
+            "port": 993,
+            "security": "tls",
+            "certCheck": "strict"
           }
         },
         {
@@ -124,13 +138,27 @@
           },
           "fills": {
             "host": "imap.sfr.fr",
-            "port": 993
+            "port": 993,
+            "security": "tls",
+            "certCheck": "strict"
+          }
+        },
+        {
+          "value": "synology",
+          "label": {
+            "en": "Synology Mail Server (NAS)",
+            "fr": "Synology Mail Server (NAS)"
+          },
+          "fills": {
+            "port": 143,
+            "security": "starttls",
+            "certCheck": "pin"
           }
         }
       ],
       "hint": {
-        "en": "A shortcut that fills in the server address below. Pick nothing and type the address directly for any other provider.",
-        "fr": "Un raccourci qui remplit l'adresse du serveur ci-dessous. Ne choisissez rien et saisissez l'adresse directement pour tout autre fournisseur."
+        "en": "A shortcut that fills in the server address below. Pick nothing and type the address directly for any other provider. For a Synology NAS: choose it, then type the NAS address in Server and your DSM account name as Username.",
+        "fr": "Un raccourci qui remplit l'adresse du serveur ci-dessous. Ne choisissez rien et saisissez l'adresse directement pour tout autre fournisseur. Pour un NAS Synology : choisissez-le, puis saisissez l'adresse du NAS dans Serveur et le nom de votre compte DSM comme Identifiant."
       },
       "group": {
         "en": "Connection",
@@ -166,12 +194,92 @@
         "fr": "Port"
       },
       "hint": {
-        "en": "993 for a TLS-encrypted connection (the normal case). 143 only if your provider requires it.",
-        "fr": "993 pour une connexion chiffrée TLS (le cas normal). 143 uniquement si votre fournisseur l'exige."
+        "en": "993 with SSL/TLS (the normal case), 143 with STARTTLS. Other numbers are rare: check the server's settings.",
+        "fr": "993 avec SSL/TLS (le cas normal), 143 avec STARTTLS. Les autres numéros sont rares : vérifiez les réglages du serveur."
       },
       "group": {
         "en": "Connection",
         "fr": "Connexion"
+      }
+    },
+    {
+      "key": "security",
+      "type": "select",
+      "default": "auto",
+      "group": {
+        "en": "Connection",
+        "fr": "Connexion"
+      },
+      "label": {
+        "en": "Encryption",
+        "fr": "Chiffrement"
+      },
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "en": "Automatic (993 = SSL/TLS, otherwise STARTTLS if offered)",
+            "fr": "Automatique (993 = SSL/TLS, sinon STARTTLS si proposé)"
+          }
+        },
+        {
+          "value": "tls",
+          "label": {
+            "en": "SSL/TLS (port 993)",
+            "fr": "SSL/TLS (port 993)"
+          }
+        },
+        {
+          "value": "starttls",
+          "label": {
+            "en": "STARTTLS required (port 143)",
+            "fr": "STARTTLS exigé (port 143)"
+          }
+        },
+        {
+          "value": "none",
+          "label": {
+            "en": "None (local network only)",
+            "fr": "Aucun (réseau local uniquement)"
+          }
+        }
+      ],
+      "hint": {
+        "en": "\"None\" sends the password unencrypted: refused outside the local network.",
+        "fr": "« Aucun » transmet le mot de passe en clair : refusé hors du réseau local."
+      }
+    },
+    {
+      "key": "certCheck",
+      "type": "select",
+      "default": "strict",
+      "group": {
+        "en": "Connection",
+        "fr": "Connexion"
+      },
+      "label": {
+        "en": "Server certificate",
+        "fr": "Certificat du serveur"
+      },
+      "options": [
+        {
+          "value": "strict",
+          "label": {
+            "en": "Check it (recommended for a provider)",
+            "fr": "Le vérifier (recommandé pour un fournisseur)"
+          }
+        },
+        {
+          "value": "pin",
+          "label": {
+            "en": "Trust this server's certificate (NAS, self-hosted server)",
+            "fr": "Faire confiance au certificat de ce serveur (NAS, serveur auto-hébergé)"
+          }
+        }
+      ],
+      "hint": {
+        "en": "A NAS (Synology, QNAP…) or a home server usually has a certificate no computer recognises. \"Trust\" remembers the exact certificate on first connection (or when you test): the connection stays encrypted, and a certificate that changes afterwards is refused.",
+        "fr": "Un NAS (Synology, QNAP…) ou un serveur maison a souvent un certificat qu'aucun ordinateur ne reconnaît. « Faire confiance » mémorise ce certificat précis à la première connexion (ou au test) : la connexion reste chiffrée, et un certificat qui change ensuite est refusé."
       }
     },
     {
@@ -210,6 +318,34 @@
       "sensitivity": "personal"
     },
     {
+      "key": "mailTest",
+      "type": "test",
+      "group": {
+        "en": "Connection",
+        "fr": "Connexion"
+      },
+      "source": "/api/mail/test",
+      "sends": [
+        "host",
+        "port",
+        "user",
+        "folder",
+        "security",
+        "certCheck"
+      ],
+      "secrets": [
+        "imapPassword"
+      ],
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion"
+      },
+      "hint": {
+        "en": "Checks, step by step, the server, its certificate, the login and the folder — with the values above, even unsaved.",
+        "fr": "Vérifie étape par étape le serveur, son certificat, l'identification et le dossier — avec les valeurs ci-dessus, même non enregistrées."
+      }
+    },
+    {
       "key": "folder",
       "type": "text",
       "default": "INBOX",
@@ -231,7 +367,7 @@
       "type": "number",
       "default": 8,
       "min": 1,
-      "max": 25,
+      "max": 50,
       "step": 1,
       "label": {
         "en": "Messages shown",

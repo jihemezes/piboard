@@ -44,6 +44,138 @@ function loadMailDeps() {
   }
 }
 const tileSecrets = require("./tileSecrets");
+const net = require("net");
+const tls = require("tls");
+const crypto = require("crypto");
+const store = require("./store");
+
+/* ---------- Chiffrement et certificat (1.184.0) ----------
+   security : "auto" (993 = SSL/TLS, sinon STARTTLS si propose), "tls",
+   "starttls" (exige), "none" (aucun chiffrement, reseau local seulement).
+   certCheck : "strict" (verification normale) ou "pin" : on fait
+   confiance au certificat PRECIS de ce serveur, memorise par son
+   empreinte SHA-256 a la premiere connexion -- le cas d'un NAS Synology
+   ou d'un serveur auto-heberge dont le certificat n'est signe par aucune
+   autorite reconnue. Un certificat qui change ensuite est refuse.
+   security / certCheck. "pin": trust this server's EXACT certificate,
+   remembered by its SHA-256 fingerprint on first connection (Synology
+   NAS, self-hosted server). A certificate that changes later is refused. */
+const PIN_KEY = "mailCertPins";
+
+function securityOf(cfg) {
+  const port = Number(cfg.port) || 993;
+  const s = String(cfg.security || "auto");
+  if (s === "tls" || s === "starttls" || s === "none") return s;
+  return port === 993 ? "tls" : "starttls-opt";
+}
+
+function isLocalHost(host) {
+  const h = String(host || "").trim().toLowerCase();
+  if (/^(10\.|192\.168\.|169\.254\.|127\.)/.test(h)) return true;
+  const m = /^172\.(\d+)\./.exec(h);
+  if (m && Number(m[1]) >= 16 && Number(m[1]) <= 31) return true;
+  return /\.(local|lan|home|internal|localdomain)$/.test(h) || /^[a-z0-9-]+$/.test(h);
+}
+
+function readPins() { return store.read(PIN_KEY, {}) || {}; }
+function getPin(tileId) { const p = readPins()[tileId]; return p && p.fp ? p : null; }
+function setPin(tileId, cert) {
+  const all = readPins();
+  all[tileId] = { fp: cert.fp, subject: cert.subject, issuer: cert.issuer, validTo: cert.validTo, at: new Date().toISOString() };
+  store.write(PIN_KEY, all);
+}
+
+function certInfo(sock) {
+  const c = sock.getPeerCertificate ? sock.getPeerCertificate() : null;
+  if (!c || !c.raw) return null;
+  const name = (o) => (o ? [o.CN, o.O].filter(Boolean).join(" · ") : null);
+  return {
+    fp: crypto.createHash("sha256").update(c.raw).digest("hex").replace(/(..)(?!$)/g, "$1:").toUpperCase(),
+    subject: name(c.subject), issuer: name(c.issuer), validFrom: c.valid_from || null, validTo: c.valid_to || null,
+    authorized: !!sock.authorized, authError: sock.authorizationError ? String(sock.authorizationError) : null,
+    altNames: c.subjectaltname || null
+  };
+}
+
+/* Lit le certificat du serveur sans s'authentifier (TLS direct ou
+   STARTTLS). Reads the server's certificate without logging in. */
+function fetchServerCert(host, port, mode, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const servername = net.isIP(host) ? undefined : host;
+    let done = false;
+    const fail = (e) => { if (!done) { done = true; reject(e); } };
+    const timer = setTimeout(() => fail(Object.assign(new Error("timeout"), { code: "ETIMEDOUT" })), timeoutMs || 10000);
+    const finishTls = (t) => {
+      t.once("secureConnect", () => {
+        if (done) return;
+        done = true; clearTimeout(timer);
+        const info = certInfo(t);
+        t.destroy();
+        resolve(info);
+      });
+      t.once("error", (e) => { clearTimeout(timer); fail(e); });
+    };
+    if (mode === "tls") {
+      finishTls(tls.connect({ host, port, servername, rejectUnauthorized: false }));
+      return;
+    }
+    const sock = net.connect(port, host);
+    let buf = "", stage = 0;
+    sock.setEncoding("utf8");
+    sock.on("data", (d) => {
+      buf += d;
+      if (stage === 0 && /\r?\n/.test(buf)) {
+        stage = 1; buf = "";
+        sock.write("a1 STARTTLS\r\n");
+      } else if (stage === 1) {
+        const m = /^a1 (OK|NO|BAD)/m.exec(buf);
+        if (!m) return;
+        if (m[1] !== "OK") { clearTimeout(timer); sock.destroy(); return fail(Object.assign(new Error("Server does not support STARTTLS"), { code: "NOSTARTTLS" })); }
+        stage = 2;
+        sock.removeAllListeners("data");
+        finishTls(tls.connect({ socket: sock, servername, rejectUnauthorized: false }));
+      }
+    });
+    sock.on("error", (e) => { clearTimeout(timer); fail(e); });
+  });
+}
+
+/* Code d'erreur stable pour la tuile / stable error code for the tile */
+function errorCode(e) {
+  const c = String((e && (e.code || "")) || "");
+  const m = String((e && e.message) || "");
+  if (e && e.pbCode) return e.pbCode;
+  if (/ENOTFOUND|EAI_AGAIN/.test(c)) return "notfound";
+  if (/ECONNREFUSED/.test(c)) return "refused";
+  if (/ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|timeout/i.test(c + " " + m) && !/auth/i.test(m)) return "timeout";
+  if (/CERT|SELF_SIGNED|UNABLE_TO_VERIFY|ALTNAME|certificate/i.test(c + " " + m)) return "cert";
+  if (/STARTTLS/i.test(m) || c === "NOSTARTTLS") return "nostarttls";
+  if (e && (e.authenticationFailed || /authenticat|AUTHENTICATIONFAILED|LOGIN|credentials|Invalid login/i.test(m + " " + (e.responseText || "")))) return "auth";
+  if (/no password/i.test(m)) return "nopassword";
+  if (/incomplete configuration/i.test(m)) return "config";
+  if (/mailbox|NONEXISTENT|doesn't exist|does not exist|Unknown Mailbox/i.test(m + " " + (e.responseText || ""))) return "folder";
+  return "other";
+}
+function tagged(code, msg) { const e = new Error(msg || code); e.pbCode = code; return e; }
+
+/* Verifications avant connexion : chiffrement autorise, certificat
+   epingle. Pre-connection checks: allowed encryption, pinned cert. */
+async function preflight(tileId, cfg, opts) {
+  const sec = securityOf(cfg);
+  if (sec === "none" && !isLocalHost(cfg.host)) throw tagged("insecure", "unencrypted connection refused outside the local network");
+  if (String(cfg.certCheck) !== "pin" || sec === "none") return { sec, cert: null };
+  const port = Number(cfg.port) || 993;
+  const cert = await fetchServerCert(String(cfg.host).trim(), port, sec === "tls" ? "tls" : "starttls");
+  if (!cert) throw tagged("cert", "no certificate");
+  const pin = getPin(tileId);
+  if (!pin || (opts && opts.retrust)) setPin(tileId, cert);
+  else if (pin.fp !== cert.fp) {
+    const e = tagged("certchanged", "the server certificate changed since it was trusted");
+    e.cert = cert; e.pin = pin;
+    throw e;
+  }
+  return { sec, cert };
+}
 
 const CONNECT_TIMEOUT_MS = 15000;
 // Delai d'inactivite SOCKET, distinct des delais d'etablissement : une
@@ -55,12 +187,21 @@ const CONNECT_TIMEOUT_MS = 15000;
 // triggering a false timeout mid-read. Establishing the connection, on
 // the other hand, must still fail fast.
 const SOCKET_TIMEOUT_MS = 40000;
-const MAX_LIMIT = 25;
+const MAX_LIMIT = 50;
 
 function clientFor(cfg, pass) {
   loadMailDeps();
   const port = Number(cfg.port) || 993;
+  const sec = securityOf(cfg);
+  const pinMode = String(cfg.certCheck) === "pin";
+  const servername = net.isIP(String(cfg.host || "").trim()) ? undefined : String(cfg.host || "").trim();
   const client = new ImapFlow({
+    // 1.184.0 : chiffrement choisi, et certificat epingle verifie par
+    // preflight() (la verification d'autorite est alors levee).
+    // Chosen encryption; pinned certificate checked by preflight()
+    // (authority verification is then lifted).
+    doSTARTTLS: sec === "starttls" ? true : sec === "none" ? false : undefined,
+    tls: Object.assign({ rejectUnauthorized: !pinMode }, servername ? { servername } : {}),
     host: String(cfg.host || "").trim(),
     port,
     // Le port 993 est chiffre de bout en bout (TLS implicite) ; le 143
@@ -69,7 +210,7 @@ function clientFor(cfg, pass) {
     // Port 993 is encrypted end to end (implicit TLS); port 143 starts
     // in the clear then upgrades via STARTTLS, which ImapFlow does
     // automatically when secure is false.
-    secure: port === 993,
+    secure: sec === "tls",
     auth: { user: String(cfg.user || "").trim(), pass },
     logger: false,
     // Sans cela, un serveur injoignable laisserait la requete pendre
@@ -105,6 +246,28 @@ function clientFor(cfg, pass) {
   return client;
 }
 
+/* Connexion avec controles (1.184.0) / connection with checks */
+async function connectChecked(tileId, cfg, pass, opts) {
+  const pre = await preflight(tileId, cfg, opts);
+  const client = clientFor(cfg, pass);
+  try {
+    await client.connect();
+  } catch (e) {
+    try { client.close(); } catch (err) { /* noop */ }
+    e.pbCode = e.pbCode || errorCode(e);
+    throw e;
+  }
+  // Second controle sur la connexion reelle / second check on the real connection
+  if (pre.cert && client.socket && client.socket.getPeerCertificate) {
+    const now = certInfo(client.socket);
+    if (now && now.fp !== pre.cert.fp) {
+      try { client.close(); } catch (err) { /* noop */ }
+      throw tagged("certchanged", "certificate mismatch");
+    }
+  }
+  return client;
+}
+
 function requireConfig(tileId, cfg) {
   const pass = tileSecrets.get(tileId, "imapPassword");
   if (!cfg.host || !cfg.user) throw new Error("incomplete configuration");
@@ -124,8 +287,7 @@ async function listHeaders(tileId, cfg) {
   const pass = requireConfig(tileId, cfg);
   const limit = Math.max(1, Math.min(MAX_LIMIT, Number(cfg.limit) || 8));
   const folder = String(cfg.folder || "INBOX");
-  const client = clientFor(cfg, pass);
-  await client.connect();
+  const client = await connectChecked(tileId, cfg, pass);
   let lock;
   try {
     lock = await client.getMailboxLock(folder);
@@ -194,8 +356,7 @@ async function listHeaders(tileId, cfg) {
 async function getMessage(tileId, cfg, uid) {
   const pass = requireConfig(tileId, cfg);
   const folder = String(cfg.folder || "INBOX");
-  const client = clientFor(cfg, pass);
-  await client.connect();
+  const client = await connectChecked(tileId, cfg, pass);
   let lock;
   try {
     lock = await client.getMailboxLock(folder);
@@ -247,4 +408,61 @@ async function getMessage(tileId, cfg, uid) {
   }
 }
 
-module.exports = { listHeaders, getMessage };
+/* « Tester la connexion » (1.184.0) : etape par etape, avec les valeurs
+   du formulaire. En mode « faire confiance », le certificat presente est
+   (re)memorise. "Test the connection": step by step, with the form's
+   values. In "trust" mode the presented certificate is (re)remembered. */
+async function testConnection(tileId, cfg, passOverride) {
+  const steps = [];
+  const host = String(cfg.host || "").trim();
+  const port = Number(cfg.port) || 993;
+  const sec = securityOf(cfg);
+  if (!host || !cfg.user) return { ok: false, code: "config", steps };
+  // 1. Joignable / reachable
+  try {
+    await new Promise((resolve, reject) => {
+      const s = net.connect(port, host);
+      const t = setTimeout(() => { s.destroy(); reject(Object.assign(new Error("timeout"), { code: "ETIMEDOUT" })); }, 6000);
+      s.once("connect", () => { clearTimeout(t); s.destroy(); resolve(); });
+      s.once("error", (e) => { clearTimeout(t); reject(e); });
+    });
+    steps.push({ k: "reach", ok: true, v: { host, port } });
+  } catch (e) {
+    steps.push({ k: "reach", ok: false, v: { host, port } });
+    return { ok: false, code: errorCode(e), steps };
+  }
+  // 2. Certificat / certificate
+  if (sec !== "none") {
+    try {
+      const cert = await fetchServerCert(host, port, sec === "tls" ? "tls" : "starttls");
+      steps.push({ k: "cert", ok: cert.authorized || String(cfg.certCheck) === "pin", v: cert });
+      if (String(cfg.certCheck) === "pin") setPin(tileId, cert);
+      else if (!cert.authorized) return { ok: false, code: "cert", steps, cert };
+    } catch (e) {
+      if (sec === "starttls-opt" && errorCode(e) === "nostarttls") steps.push({ k: "nostarttls", ok: false });
+      else { steps.push({ k: "tls", ok: false }); return { ok: false, code: errorCode(e), steps }; }
+    }
+  } else steps.push({ k: "plain", ok: true });
+  // 3. Identification et dossier / login and folder
+  const pass = passOverride || tileSecrets.get(tileId, "imapPassword");
+  if (!pass) return { ok: false, code: "nopassword", steps };
+  let client;
+  try {
+    client = await connectChecked(tileId, cfg, pass);
+    steps.push({ k: "login", ok: true, v: { user: String(cfg.user) } });
+    const folder = String(cfg.folder || "INBOX");
+    const lock = await client.getMailboxLock(folder);
+    const total = client.mailbox.exists;
+    lock.release();
+    steps.push({ k: "folder", ok: true, v: { folder, total } });
+    return { ok: true, steps };
+  } catch (e) {
+    const code = e.pbCode || errorCode(e);
+    steps.push({ k: code === "folder" ? "folder" : "login", ok: false, v: { user: String(cfg.user), folder: String(cfg.folder || "INBOX") } });
+    return { ok: false, code, steps };
+  } finally {
+    try { if (client) { if (client.usable) await client.logout(); else client.close(); } } catch (e) { /* noop */ }
+  }
+}
+
+module.exports = { listHeaders, getMessage, testConnection, errorCode, securityOf, isLocalHost, fetchServerCert, _pins: { getPin, setPin } };

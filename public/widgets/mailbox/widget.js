@@ -210,7 +210,8 @@
       const s = this.ctx.settings;
       const p = new URLSearchParams(Object.assign({
         host: s.host || "", port: s.port || 993, user: s.user || "",
-        folder: s.folder || "INBOX", limit: s.limit || 8
+        folder: s.folder || "INBOX", limit: s.limit || 8,
+        security: s.security || "auto", certCheck: s.certCheck || "strict"
       }, extra || {}));
       return p.toString();
     }
@@ -226,7 +227,7 @@
         const url = `/api/mail/${encodeURIComponent(this.ctx.instanceId)}/list?${this.query()}`;
         const res = await fetch(url, { cache: "no-store" });
         const data = await res.json();
-        if (!res.ok) throw new Error(data && data.error ? data.error : "status " + res.status);
+        if (!res.ok) { const err = new Error(data && data.error ? data.error : "status " + res.status); err.code = data && data.code; throw err; }
         this.messages = data.messages || [];
         this.unseen = data.unseen || 0;
         // null quand le serveur refuse STATUS : on retombe alors sur le
@@ -241,8 +242,11 @@
         // sont deux actions tres differentes pour l'utilisateur.
         // Tells a credentials problem apart from a general failure: two
         // very different actions for the user.
-        const msg = /no password|authenticat|login|credential/i.test(String(e.message))
-          ? i18n.t("mailbox.authError") : i18n.t("mailbox.error");
+        // 1.184.0 : cause precise renvoyee par le serveur / precise cause from the server
+        const key = e.code && e.code !== "other" ? "mailbox.err." + e.code : null;
+        const precise = key ? i18n.t(key) : null;
+        const msg = precise && precise !== key ? precise
+          : /no password|authenticat|login|credential/i.test(String(e.message)) ? i18n.t("mailbox.authError") : i18n.t("mailbox.error");
         this.renderMessage(msg, true);
       }
     }

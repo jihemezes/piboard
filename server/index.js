@@ -3404,16 +3404,80 @@ app.get("/api/ai-usage", async (req, res) => {
 function mailConfigFrom(req) {
   return {
     host: req.query.host, port: req.query.port, user: req.query.user,
-    folder: req.query.folder, limit: req.query.limit
+    folder: req.query.folder, limit: req.query.limit,
+    security: req.query.security, certCheck: req.query.certCheck
   };
 }
+
+/* Texte du test de connexion, dans la langue de l'interface (1.184.0).
+   Connection test text, in the interface language. */
+const MAIL_TEST_TEXT = {
+  fr: {
+    reach: (v) => `Serveur ${v.host}:${v.port} joignable`, reachKo: (v) => `Serveur ${v.host}:${v.port} injoignable`,
+    cert: (v) => `Certificat : ${v.subject || "?"} — émis par ${v.issuer || "?"} — valable jusqu'au ${v.validTo || "?"}${v.authorized ? " — reconnu" : " — non reconnu (" + (v.authError || "?") + ")"}`,
+    certPinned: (v) => `Certificat de confiance mémorisé (empreinte ${String(v.fp).slice(0, 23)}…)`,
+    nostarttls: () => "Le serveur ne propose pas STARTTLS : connexion non chiffrée", tls: () => "Échec de la négociation du chiffrement",
+    plain: () => "Aucun chiffrement (réseau local)", login: (v) => `Identification réussie (${v.user})`, loginKo: (v) => `Identification refusée pour « ${v.user} »`,
+    folder: (v) => `Dossier ${v.folder} : ${v.total} message(s)`, folderKo: (v) => `Dossier « ${v.folder} » introuvable`,
+    ok: "Tout fonctionne. Enregistrez les réglages.",
+    codes: {
+      config: "Renseignez le serveur et l'identifiant.", nopassword: "Saisissez le mot de passe.",
+      notfound: "Nom de serveur inconnu.", refused: "Connexion refusée : vérifiez le port et que le service IMAP est activé sur le serveur.",
+      timeout: "Pas de réponse : serveur éteint, mauvaise adresse ou pare-feu.",
+      cert: "Certificat refusé. Pour un NAS ou un serveur auto-hébergé, choisissez « Faire confiance au certificat de ce serveur ».",
+      certchanged: "Le certificat du serveur a changé depuis qu'il a été approuvé.", nostarttls: "Le serveur ne propose pas STARTTLS.",
+      auth: "Identifiant ou mot de passe refusé.", folder: "Dossier introuvable.", insecure: "Connexion non chiffrée refusée hors du réseau local.",
+      other: "Échec de la connexion."
+    }
+  },
+  en: {
+    reach: (v) => `Server ${v.host}:${v.port} reachable`, reachKo: (v) => `Server ${v.host}:${v.port} unreachable`,
+    cert: (v) => `Certificate: ${v.subject || "?"} — issued by ${v.issuer || "?"} — valid until ${v.validTo || "?"}${v.authorized ? " — trusted" : " — not trusted (" + (v.authError || "?") + ")"}`,
+    certPinned: (v) => `Trusted certificate remembered (fingerprint ${String(v.fp).slice(0, 23)}…)`,
+    nostarttls: () => "The server offers no STARTTLS: unencrypted connection", tls: () => "Encryption negotiation failed",
+    plain: () => "No encryption (local network)", login: (v) => `Login successful (${v.user})`, loginKo: (v) => `Login refused for "${v.user}"`,
+    folder: (v) => `Folder ${v.folder}: ${v.total} message(s)`, folderKo: (v) => `Folder "${v.folder}" not found`,
+    ok: "Everything works. Save the settings.",
+    codes: {
+      config: "Fill in the server and the username.", nopassword: "Type the password.",
+      notfound: "Unknown server name.", refused: "Connection refused: check the port and that the IMAP service is enabled on the server.",
+      timeout: "No answer: server off, wrong address or firewall.",
+      cert: "Certificate refused. For a NAS or a self-hosted server, choose \"Trust this server's certificate\".",
+      certchanged: "The server's certificate changed since it was trusted.", nostarttls: "The server offers no STARTTLS.",
+      auth: "Username or password refused.", folder: "Folder not found.", insecure: "Unencrypted connection refused outside the local network.",
+      other: "Connection failed."
+    }
+  }
+};
+
+app.post("/api/mail/test", async (req, res) => {
+  const b = req.body || {};
+  const v = b.values || {};
+  const T = MAIL_TEST_TEXT[b.lang === "fr" ? "fr" : "en"];
+  try {
+    const cfg = { host: v.host, port: v.port, user: v.user, folder: v.folder, security: v.security, certCheck: v.certCheck };
+    const out = await mailbox.testConnection(String(b.tile || ""), cfg, (b.secrets || {}).imapPassword || null);
+    const lines = out.steps.map((st) => {
+      const ok = st.ok ? "✓ " : "✗ ";
+      if (st.k === "reach") return ok + (st.ok ? T.reach(st.v) : T.reachKo(st.v));
+      if (st.k === "cert") return ok + T.cert(st.v) + (v.certCheck === "pin" ? "\n✓ " + T.certPinned(st.v) : "");
+      if (st.k === "login") return ok + (st.ok ? T.login(st.v) : T.loginKo(st.v));
+      if (st.k === "folder") return ok + (st.ok ? T.folder(st.v) : T.folderKo(st.v));
+      return ok + T[st.k]();
+    });
+    lines.push(out.ok ? T.ok : (T.codes[out.code] || T.codes.other));
+    res.json({ ok: out.ok, code: out.code || null, message: lines.join("\n") });
+  } catch (e) {
+    res.json({ ok: false, message: T.codes[mailbox.errorCode(e)] || String(e.message || e) });
+  }
+});
 
 app.get("/api/mail/:tileId/list", async (req, res) => {
   try {
     res.json(await mailbox.listHeaders(req.params.tileId, mailConfigFrom(req)));
   } catch (e) {
     console.warn("[piboard] mail list:", e.message);
-    res.status(502).json({ error: String(e.message || e) });
+    res.status(502).json({ error: String(e.message || e), code: e.pbCode || mailbox.errorCode(e) });
   }
 });
 
@@ -3422,7 +3486,7 @@ app.get("/api/mail/:tileId/message", async (req, res) => {
     res.json(await mailbox.getMessage(req.params.tileId, mailConfigFrom(req), req.query.uid));
   } catch (e) {
     console.warn("[piboard] mail message:", e.message);
-    res.status(502).json({ error: String(e.message || e) });
+    res.status(502).json({ error: String(e.message || e), code: e.pbCode || mailbox.errorCode(e) });
   }
 });
 

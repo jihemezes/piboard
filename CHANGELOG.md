@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.184.0
+
+- **Tuile Courriel : NAS Synology et serveurs auto-hébergés.** Jean-Michel n'arrivait pas à lire un serveur
+  Synology Mail Server (Dovecot) que Roundcube lit sans souci. Cause, vérifiée avec `openssl` : le certificat
+  Synology par défaut (émis par « Synology Inc. CA », nom « synology ») n'est reconnu par aucun ordinateur et ne
+  porte pas l'IP utilisée ; la tuile vérifiait strictement et coupait, en n'affichant que « Boîte aux lettres
+  indisponible » (et le port 220 saisi n'est pas un port IMAP).
+- Nouveau réglage **Chiffrement** (`security`) : Automatique / SSL/TLS / STARTTLS exigé / Aucun (refusé hors
+  réseau local). Nouveau réglage **Certificat du serveur** (`certCheck`) : Le vérifier / Faire confiance au
+  certificat de ce serveur — empreinte SHA-256 mémorisée à la première connexion ou au test
+  (`data/mailCertPins.json`), vérifiée avant l'identification puis sur la connexion réelle ; un certificat qui
+  change est refusé (`certchanged`).
+- Bouton **« Tester la connexion »** (route `/api/mail/test`) : serveur joignable, certificat (nom, émetteur,
+  validité, reconnu), identification, dossier et nombre de messages, puis la cause et le remède en clair.
+- **Messages d'erreur précis** dans la tuile (serveur introuvable, connexion refusée, pas de réponse, certificat
+  refusé ou changé, STARTTLS absent, identifiants, dossier). Préréglage **Synology Mail Server (NAS)** ; les autres
+  préréglages fixent SSL/TLS + vérification. Jusqu'à **50** messages affichés (au lieu de 25).
+- Test : `mailboxTls.test.js` (faux serveur IMAP STARTTLS à certificat auto-signé, 13 vérifications). Aide FR/EN.
+
 ## 1.183.0
 
 - **Analyse réseau : bouton « 🔎 Identifier ».** Dans la fenêtre d'un appareil, et dans la barre du référentiel

@@ -871,6 +871,7 @@ body.touch .modal-card { resize: none; }
 /* Champ « test » et note d'import des reglages (1.160.0).
    Settings "test" field and import note. */
 .field-test { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.field-test-msg { white-space: pre-line; }
 .field-test-msg:empty { display: none; }
 .field-test-msg.field-hint-error,
 .field .field-hint.field-hint-error { color: var(--danger); }

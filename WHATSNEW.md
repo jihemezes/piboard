@@ -32,6 +32,24 @@
 
 # Nouveautes / What's new
 
+## 1.184.0
+
+**Courriel : votre NAS Synology et vos serveurs maison**
+
+La tuile Courriel sait maintenant lire un serveur dont le certificat n'est reconnu par personne, comme le Mail
+Server d'un NAS Synology : choisissez « Faire confiance au certificat de ce serveur », la connexion reste chiffrée
+et PiBoard vous prévient si ce certificat change. Un bouton « Tester la connexion » dit étape par étape ce qui
+marche et ce qui coince, et la tuile affiche enfin la vraie cause d'un échec. Jusqu'à 50 messages affichés.
+
+---
+
+**Mail: your Synology NAS and home servers**
+
+The Mail tile can now read a server whose certificate nobody recognises, such as a Synology NAS's Mail Server:
+choose "Trust this server's certificate", the connection stays encrypted and PiBoard warns you if that
+certificate changes. A "Test the connection" button tells step by step what works and what does not, and the
+tile finally shows the real cause of a failure. Up to 50 messages shown.
+
 ## 1.183.0
 
 **Analyse réseau : « Identifier » vos appareils mystères**
