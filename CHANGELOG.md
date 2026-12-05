@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.186.0
+
+- **Nouvelle tuile « Carte météo & avions » (`skymap`).** Jean-Michel veut réduire le nombre de tuiles en réunissant
+  le radar météo et les avions sur une seule carte ; ses choix : nouvelle tuile en plus (les tuiles Radar météo et
+  Avions en vue restent, leur retrait viendra plus tard), couches affichables ensemble mais optionnelles, cadrage
+  par défaut de la tuile Radar (zoom 6), animation radar et fenêtre de détail d'un avion conservées, le vent
+  inclus ; pas de couche trafic. Extensions retenues : verrou de la vue, alerte pluie, filtres d'avions, légendes.
+- La tuile ne recopie pas de code : elle charge les tuiles Radar et Avions (nouvelle API `PiBoard.loadWidget(id)`)
+  et les réutilise. Le radar construit la carte (pluie, vent, légendes, lecture) ; les avions s'y posent en
+  **mode couche** (`PlanesWidget.attach(map, coords, countEl)` / `detach()`), sans deuxième carte.
+- **Boutons de couches** sous le cadenas (pluie, avions, vent), mémorisés (`showRain`, `showPlanes`, `showWind`),
+  masquables (`layerButtons`). Tuile Radar : nouveau réglage interne `showRain` (absent = affichée) ; le zoom
+  n'est plus réappliqué à chaque changement de réglage, seulement quand il change.
+- **Verrou du zoom et de la position**, vue d'origine, retour automatique : même fonctionnement que la Carte de
+  trafic (1.173.0), `touch-action: none` conservé pour le balayage de page (1.173.1).
+- **Alerte pluie** : prévision au quart d'heure d'Open-Meteo (`minutely_15`, AROME en France) sur la ville ; bandeau
+  bleu « Pluie attendue vers… » ou rouge « Il pleut » ; réglages `rainAlert`, `rainAlertMinutes` (60),
+  `rainAlertThreshold` (0,2 mm) ; vérification toutes les 10 min. Fonction pure `rainAlert()`.
+- **Filtres d'avions**, aussi dans la tuile Avions en vue : altitude min/max, appareils au sol, militaires /
+  civils / hélicoptères (`dbFlags` et catégorie ADS-B A7) ; appareils militaires en violet. Légende des avions et
+  compte des appareils au-dessus des commandes du radar ; crédit ADS-B ajouté à celui de RainViewer.
+- Test : `skymap.test.js` (alerte pluie, filtres, tuile avec radar/avions factices : boutons par vrais
+  `pointerup`, verrou, reconstruction, nettoyage). Aide FR/EN : nouvelle fiche, fiche Avions en vue complétée.
+
 ## 1.185.0
 
 - **Port interne avec repli, sur les trois systèmes.** Jean-Michel a eu au lancement sous Windows 11 : « Le serveur

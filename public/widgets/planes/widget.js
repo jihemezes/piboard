@@ -317,14 +317,45 @@
       track: Number.isFinite(Number(ac.track)) ? Number(ac.track) : 0,
       gs: Number.isFinite(Number(ac.gs)) ? Math.round(Number(ac.gs)) : null,
       dst: Number.isFinite(Number(ac.dst)) ? Number(ac.dst) : null,
-      emergency: !!emergency
+      emergency: !!emergency,
+      /* 1.185.0 : categorie ADS-B (A7 = giravion / rotorcraft) et drapeau
+         militaire de la base adsb.lol / adsb.fi (dbFlags, bit 1).
+         ADS-B category (A7 = rotorcraft) and military flag (dbFlags bit 1). */
+      category: ac.category ? String(ac.category).toUpperCase() : null,
+      military: (Number(ac.dbFlags) & 1) === 1
     };
+  }
+
+  /* Filtres d'appareils (1.185.0), communs aux tuiles Avions en vue et
+     Carte meteo & avions. Reglages : planeAltMin / planeAltMax (pieds,
+     0 = sans limite), hideGround, planeKind (all, military, civil,
+     helicopter, nohelicopter). Un appareil sans altitude connue n'est
+     ecarte que par un minimum.
+     Aircraft filters, shared by both tiles. An aircraft with no known
+     altitude is only dropped by a minimum. */
+  function filterPlanes(planes, s) {
+    const o = s || {};
+    const min = Math.max(0, Number(o.planeAltMin) || 0);
+    const max = Math.max(0, Number(o.planeAltMax) || 0);
+    const kind = o.planeKind || "all";
+    return planes.filter((p) => {
+      if (o.hideGround === true && p.onGround) return false;
+      const alt = p.onGround ? 0 : p.alt;
+      if (min > 0 && !(Number.isFinite(alt) && alt >= min)) return false;
+      if (max > 0 && Number.isFinite(alt) && alt > max) return false;
+      const heli = p.category === "A7";
+      if (kind === "military" && !p.military) return false;
+      if (kind === "civil" && p.military) return false;
+      if (kind === "helicopter" && !heli) return false;
+      if (kind === "nohelicopter" && heli) return false;
+      return true;
+    });
   }
 
   // Couleur partagee entre l'icone et la trainee d'un avion.
   // Color shared between an aircraft's icon and its trail.
   function planeColor(plane) {
-    return plane.emergency ? "#E5384B" : plane.onGround ? "#8A98B2" : "#4C8DFF";
+    return plane.emergency ? "#E5384B" : plane.onGround ? "#8A98B2" : plane.military ? "#B06CFF" : "#4C8DFF";
   }
 
   class PlanesWidget {
@@ -405,6 +436,32 @@
       if (!data.results || !data.results.length) throw new Error("city not found: " + city);
       const r = data.results[0];
       return { lat: r.latitude, lon: r.longitude, name: r.name };
+    }
+
+    /* MODE COUCHE (1.185.0) : la tuile Carte meteo & avions pose les avions
+       sur la carte du radar plutot que d'ouvrir une deuxieme carte. Le
+       widget n'y cree ni carte, ni compas, ni panneau : il ajoute ses
+       marqueurs a la carte fournie et ecrit le compte dans `countEl`.
+       detach() les retire sans toucher a la carte.
+       LAYER MODE: the Weather & aircraft map tile puts the aircraft on the
+       radar's map instead of opening a second map. */
+    async attach(map, coords, countEl) {
+      this.attached = true;
+      this.map = map;
+      this.coords = coords;
+      this.countEl = countEl || null;
+      this.layerGroup = L.layerGroup().addTo(map);
+      await this.refresh();
+      this.arm();
+    }
+
+    detach() {
+      clearInterval(this.timer);
+      this.timer = null;
+      if (this.layerGroup && this.map) this.map.removeLayer(this.layerGroup);
+      this.layerGroup = null;
+      this.trails.clear();
+      this.map = null;
     }
 
     // Fonds de carte identiques aux widgets trafic et radar, pour une
@@ -536,6 +593,7 @@
         planes.forEach((p) => {
           if (p.dst === null) p.dst = haversineNm(this.coords.lat, this.coords.lon, p.lat, p.lon);
         });
+        planes = filterPlanes(planes, this.ctx.settings);
         planes.sort((a, b) => a.dst - b.dst);
         const max = Math.max(5, Math.min(200, Number(this.ctx.settings.maxPlanes) || 30));
         const shown = planes.slice(0, max);
@@ -955,6 +1013,11 @@
       const old = this.ctx.settings;
       const needsRebuild = ["city", "basemap"].some((k) => settings[k] !== old[k]);
       this.ctx.settings = settings;
+      if (this.attached) {
+        // La carte appartient a la tuile hote / the host tile owns the map.
+        if (this.map) { this.refresh(); this.arm(); }
+        return;
+      }
       if (needsRebuild || !this.map) {
         if (this.map) { this.map.remove(); this.map = null; }
         clearInterval(this.timer);
@@ -976,12 +1039,18 @@
     onLangChanged() { this.refresh(); }
 
     destroy() {
+      if (this.attached) { this.detach(); return; }
       if (this._onTheme) { window.removeEventListener("piboard:theme", this._onTheme); this._onTheme = null; }
       clearInterval(this.timer);
       if (this.observer) this.observer.disconnect();
       if (this.map) this.map.remove();
     }
   }
+
+  PlanesWidget._filterPlanes = filterPlanes;
+  PlanesWidget._sourceCredit = SOURCE_CREDIT;
+  PlanesWidget._toPlane = toPlane;
+  PlanesWidget._planeColor = planeColor;
 
   // Expose pour les tests / exposed for tests
   PlanesWidget._routeCode = routeCode;

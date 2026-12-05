@@ -1,0 +1,114 @@
+/* PiBoard - tuile Carte meteo & avions (1.185.0)
+   La carte, la pluie, le vent et leurs legendes viennent de la tuile
+   Radar meteo (classes pwrd-), les avions de la tuile Avions en vue
+   (classes pwp-) : seuls les elements propres a cette tuile sont ici.
+   Map, rain, wind and legends come from the Radar tile, aircraft from the
+   Planes tile: only this tile's own elements are styled here. */
+.pw-skymap {
+  height: 100%;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #1a1c20;
+}
+.pw-skymap .psk-radar { position: absolute; inset: 0; }
+
+/* Boutons : verrou / vue d'origine / memoriser, puis couches. Sous le
+   zoom +/- (haut droite). Buttons below the +/- zoom (top right). */
+.pw-skymap .psk-ctl {
+  position: absolute;
+  top: 84px;
+  right: 10px;
+  z-index: 600;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: .8;
+  transition: opacity .2s;
+}
+.pw-skymap .psk-ctl:hover, .pw-skymap .psk-ctl:focus-within, .pw-skymap.psk-locked .psk-ctl { opacity: 1; }
+.pw-skymap .psk-layers { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.pw-skymap .psk-layers[hidden] { display: none; }
+.pw-skymap .psk-btn {
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(20, 22, 27, 0.88);
+  color: #c3c8d1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
+.pw-skymap .psk-btn[hidden] { display: none; }
+.pw-skymap .psk-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pw-skymap .psk-layer-plane svg { fill: currentColor; stroke: none; }
+.pw-skymap .psk-btn.psk-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pw-skymap .psk-layer:not(.psk-on) { opacity: .6; }
+.pw-skymap.psk-locked .leaflet-control-zoom a { opacity: .35; pointer-events: none; }
+.pw-skymap.psk-locked .leaflet-container, .pw-skymap.psk-locked .leaflet-grab { cursor: default; }
+.pw-skymap.psk-locked .leaflet-container { touch-action: none !important; }
+
+/* Panneau avions : compte + legende, au-dessus du panneau de lecture du
+   radar (bas gauche). Aircraft panel above the radar playback panel. */
+.pw-skymap .psk-planes-panel {
+  position: absolute;
+  left: 8px;
+  bottom: 52px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: calc(100% - 70px);
+  background: rgba(20, 22, 27, 0.90);
+  color: #eef0f3;
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.pw-skymap .psk-planes-panel[hidden], .pw-skymap .psk-legend[hidden] { display: none; }
+.pw-skymap .psk-legend { display: flex; flex-wrap: wrap; gap: 2px 9px; font-size: 9.5px; color: #c3c8d1; }
+.pw-skymap .psk-lg { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.pw-skymap .psk-lg i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+/* Alerte pluie : bandeau en haut au centre. Rain alert banner, top centre. */
+.pw-skymap .psk-alert {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 650;
+  max-width: calc(100% - 190px);
+  background: rgba(30, 80, 160, 0.92);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  text-align: center;
+  pointer-events: none;
+}
+.pw-skymap .psk-alert.psk-alert-now { background: rgba(200, 60, 40, 0.92); }
+.pw-skymap .psk-alert[hidden] { display: none; }
+
+.pw-skymap .psk-note {
+  position: absolute;
+  bottom: 52px;
+  right: 10px;
+  z-index: 650;
+  background: rgba(20, 22, 27, 0.92);
+  color: #eef0f3;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.pw-skymap .psk-note[hidden] { display: none; }

@@ -5012,6 +5012,7 @@ Somfy = https://www.somfy.fr".</span></div>
   <li><b>Carte des avions en vol</b> autour de votre ville, dans le rayon et au zoom choisis, les plus proches en priorité (nombre maximal réglable).</li>
   <li><b>Icônes orientées</b> avec indicatif et altitude, et <b>traînée</b> pointillée du trajet récent en option.</li>
   <li><b>Départ et arrivée</b> d'un avion d'un toucher, quand ils sont connus.</li>
+  <li><b>Filtres</b> : altitude minimale et maximale, appareils au sol, militaires, hélicoptères ; militaires en violet.</li>
   <li><b>Compas</b> en surimpression (position et opacité réglables) pour comparer le cap d'un avion à un point cardinal réel.</li>
   <li>Réseau ADS-B communautaire gratuit et sans clé : adsb.lol ou adsb.fi, au choix.</li>
 </ul>
@@ -5037,6 +5038,11 @@ Somfy = https://www.somfy.fr".</span></div>
 <div class="help-opt"><span class="help-opt-name">Afficher les traînées</span><span class="help-opt-desc">Fine ligne pointillée derrière chaque avion. Se construit à partir du chargement de la tuile, pas d'historique disponible avant.</span></div>
 <div class="help-opt"><span class="help-opt-name">Nombre max d'avions (les plus proches d'abord)</span><span class="help-opt-desc">Les plus proches du centre sont affichés en priorité.</span></div>
 <div class="help-opt"><span class="help-opt-name">Rafraîchissement (secondes)</span><span class="help-opt-desc">Intervalle en secondes entre deux mises à jour des positions.</span></div>
+<p class="help-opt-group">Filtres des avions</p>
+<div class="help-opt"><span class="help-opt-name">Altitude minimale (pieds, 0 = aucune)</span><span class="help-opt-desc">Masque les appareils plus bas ; un appareil sans altitude connue est alors masqué aussi.</span></div>
+<div class="help-opt"><span class="help-opt-name">Altitude maximale (pieds, 0 = aucune)</span><span class="help-opt-desc">Masque les appareils plus hauts, par exemple les vols de croisière (au-dessus de 30 000 pieds).</span></div>
+<div class="help-opt"><span class="help-opt-name">Masquer les appareils au sol</span><span class="help-opt-desc">Utile près d'un aéroport, où les avions au parking encombrent la carte.</span></div>
+<div class="help-opt"><span class="help-opt-name">Appareils affichés</span><span class="help-opt-desc">Tous, civils seulement, militaires seulement, hélicoptères seulement, ou tous sauf les hélicoptères. « Militaire » vient de la base du réseau ADS-B choisi, « hélicoptère » de la catégorie transmise par l'appareil : certains ne la transmettent pas. Les filtres s'appliquent avant le « nombre max d'avions ». Les appareils militaires sont dessinés en <b>violet</b>, les urgences (transpondeur 7500, 7600, 7700) restent en rouge.</span></div>
 <p class="help-opt-group">Autres possibilités</p>
 <div class="help-opt"><span class="help-opt-name">Clé CARTO (réglages généraux)</span><span class="help-opt-desc">Le fond de carte vient de CARTO, qui exige désormais une clé. Elle est <b>gratuite</b>, s'obtient en deux minutes sur <a href="https://carto.com/basemaps/apikey/" target="_blank" rel="noopener">carto.com/basemaps/apikey</a>, et se saisit <b>une seule fois</b> dans les réglages généraux (engrenage), section « Cartes » : elle sert aux trois tuiles cartographiques. Sans elle, la carte fonctionne toujours mais chaque tuile d'image est barrée d'un filigrane « API KEY REQUIRED ». PiBoard ne peut pas embarquer de clé : CARTO les délivre par client et interdit de les partager entre projets sans lien.</span></div>
 `,
@@ -5052,6 +5058,7 @@ Somfy = https://www.somfy.fr".</span></div>
   <li>A plane's <b>departure and arrival</b> with a touch, when known.</li>
   <li>Overlay <b>compass</b> (adjustable position and opacity) to compare a plane's heading with a real compass point.</li>
   <li>Free, key-less community ADS-B network: adsb.lol or adsb.fi, your choice.</li>
+  <li><b>Filters</b>: minimum and maximum altitude, aircraft on the ground, military, helicopters; military in purple.</li>
 </ul>
 
 <h4>Possibilities</h4>
@@ -5075,6 +5082,11 @@ Somfy = https://www.somfy.fr".</span></div>
 <div class="help-opt"><span class="help-opt-name">Show flight trails</span><span class="help-opt-desc">Thin dashed line behind each aircraft. Builds up from when the tile loads, no history available before that.</span></div>
 <div class="help-opt"><span class="help-opt-name">Max aircraft shown (closest first)</span><span class="help-opt-desc">Those closest to the center are shown first.</span></div>
 <div class="help-opt"><span class="help-opt-name">Refresh (seconds)</span><span class="help-opt-desc">Interval in seconds between two position updates.</span></div>
+<p class="help-opt-group">Aircraft filters</p>
+<div class="help-opt"><span class="help-opt-name">Minimum altitude (feet, 0 = none)</span><span class="help-opt-desc">Hides lower aircraft; an aircraft with no known altitude is then hidden too.</span></div>
+<div class="help-opt"><span class="help-opt-name">Maximum altitude (feet, 0 = none)</span><span class="help-opt-desc">Hides higher aircraft, for example cruising flights (above 30,000 feet).</span></div>
+<div class="help-opt"><span class="help-opt-name">Hide aircraft on the ground</span><span class="help-opt-desc">Handy near an airport, where parked aircraft clutter the map.</span></div>
+<div class="help-opt"><span class="help-opt-name">Aircraft shown</span><span class="help-opt-desc">All, civil only, military only, helicopters only, or all but helicopters. "Military" comes from the chosen ADS-B network's database, "helicopter" from the category the aircraft transmits: some do not transmit it. Filters apply before the "max aircraft". Military aircraft are drawn in <b>purple</b>; emergencies (squawk 7500, 7600, 7700) stay red.</span></div>
 <p class="help-opt-group">Other possibilities</p>
 <div class="help-opt"><span class="help-opt-name">CARTO key (general settings)</span><span class="help-opt-desc">The base map comes from CARTO, which now requires a key. It is <b>free</b>, takes two minutes to obtain at <a href="https://carto.com/basemaps/apikey/" target="_blank" rel="noopener">carto.com/basemaps/apikey</a>, and is typed <b>once</b> in the general settings (gear), under "Maps": it serves all three map tiles. Without it the map still works but every image tile is stamped with an "API KEY REQUIRED" watermark. PiBoard cannot ship a key: CARTO issues them per customer and forbids sharing them across unrelated projects.</span></div>
 `
@@ -5209,6 +5221,154 @@ Somfy = https://www.somfy.fr".</span></div>
 <div class="help-opt"><span class="help-opt-name">Refresh (minutes)</span><span class="help-opt-desc">Interval in minutes between two updates.</span></div>
 <p class="help-opt-group">Other possibilities</p>
 <div class="help-opt"><span class="help-opt-name">Display</span><span class="help-opt-desc">Compact (index + dominant pollutant/pollen) or detailed (full breakdown).</span></div>
+`
+      }
+    },
+
+    {
+      id: "skymap",
+      group: "tiles",
+      title: { fr: "Carte météo & avions", en: "Weather & aircraft map" },
+      sub: {
+        fr: "Pluie, vent et avions sur une même carte, chaque couche activable d'un geste, avec alerte pluie et verrou de la vue.",
+        en: "Rain, wind and aircraft on one map, each layer switchable with one tap, with a rain alert and a view lock."
+      },
+      html: {
+        fr: `
+<span class="help-size">Taille : 6×6 par défaut, de 3×3 à 12×16</span>
+
+<h4>Objectif</h4>
+<p>Réunir sur une seule carte ce que montrent les tuiles Radar météo et Avions en vue, pour gagner une tuile sur le tableau.</p>
+<p><b>Ce que la tuile sait faire :</b></p>
+<ul>
+  <li><b>Pluie</b> : la boucle radar RainViewer des 2 dernières heures, avec lecture, pause et image par image, comme la tuile Radar météo.</li>
+  <li><b>Vent</b> : la grille de flèches Open-Meteo (direction et force) qui suit la zone affichée.</li>
+  <li><b>Avions</b> en vol autour de la ville (adsb.lol ou adsb.fi), avec indicatif, altitude, traînées et départ/arrivée d'un toucher.</li>
+  <li><b>Trois boutons de couches</b> sur la carte pour afficher ou masquer la pluie, les avions et le vent ; le choix est mémorisé.</li>
+  <li><b>Alerte pluie</b> : un bandeau prévient quand la pluie est attendue sur la ville dans les minutes qui viennent.</li>
+  <li><b>Verrou</b> du zoom et de la position, vue d'origine et retour automatique, comme la Carte de trafic.</li>
+  <li><b>Filtres d'avions</b> (altitude, au sol, militaires, hélicoptères) et <b>légendes</b> de la pluie, du vent et des avions.</li>
+</ul>
+
+<h4>Une carte, trois couches</h4>
+<p>Cette tuile n'est pas une copie : elle utilise les tuiles Radar météo et Avions en vue elles-mêmes, posées sur une seule carte. Tout ce qui est expliqué dans leurs fiches vaut donc ici, et une amélioration de l'une profite à l'autre. Les tuiles Radar météo et Avions en vue restent disponibles.</p>
+<p>Sous les boutons + et − (en haut à droite) se trouvent le <b>cadenas</b>, le bouton <b>« Revenir à la vue d'origine »</b> (visible quand la carte a été déplacée), le bouton <b>« Mémoriser cette vue »</b>, puis les trois boutons de couches : <b>nuage</b> (pluie), <b>avion</b>, <b>vent</b>. Un bouton allumé (couleur d'accent) = couche affichée. Le compte des avions et leur légende sont en bas à gauche, au-dessus des commandes de lecture du radar.</p>
+
+<h4>L'alerte pluie</h4>
+<p>RainViewer ne fournit plus de prévision gratuite : l'alerte vient de la <b>prévision au quart d'heure d'Open-Meteo</b> (modèle AROME de Météo-France sur la France), pour la ville de la tuile. Un bandeau bleu « Pluie attendue vers 21:45 (dans 25 min, 1,2 mm) » s'affiche en haut de la carte quand un quart d'heure dépasse le seuil dans le délai choisi ; il devient rouge « Il pleut » quand le quart d'heure en cours est pluvieux. Il disparaît de lui-même ; vérification toutes les 10 minutes.</p>
+
+<h4>Options</h4>
+<p class="help-sub">Dans l'ordre de la fenêtre de réglages de la tuile, avec les libellés exacts.</p>
+<p class="help-opt-group">Emplacement &amp; carte</p>
+<div class="help-opt"><span class="help-opt-name">Ville</span><span class="help-opt-desc">Centre de la carte, centre de recherche des avions et lieu de l'alerte pluie.</span></div>
+<div class="help-opt"><span class="help-opt-name">Zoom initial</span><span class="help-opt-desc">6 par défaut, comme la tuile Radar météo.</span></div>
+<div class="help-opt"><span class="help-opt-name">Fond de carte</span><span class="help-opt-desc">Voyager, sombre, clair, ou automatique selon le thème.</span></div>
+<div class="help-opt"><span class="help-opt-name">Verrouiller le zoom et la position de la carte</span><span class="help-opt-desc">Comme le cadenas. Verrouiller mémorise la vue affichée comme vue d'origine ; pluie, vent et avions continuent de se mettre à jour.</span></div>
+<div class="help-opt"><span class="help-opt-name">Retour à la vue d'origine après (minutes, 0 = jamais)</span><span class="help-opt-desc">Carte déverrouillée et déplacée : elle revient seule à la vue d'origine après ce délai sans y toucher.</span></div>
+<div class="help-opt"><span class="help-opt-name">Vue d'origine</span><span class="help-opt-desc">Réglage caché, rempli par le cadenas et le bouton « Mémoriser cette vue ». Valable pour la ville et le zoom initial avec lesquels elle a été prise.</span></div>
+<p class="help-opt-group">Couches</p>
+<div class="help-opt"><span class="help-opt-name">Afficher la pluie (radar)</span><span class="help-opt-desc">Comme le bouton nuage. Pluie masquée : la légende et les commandes de lecture disparaissent aussi.</span></div>
+<div class="help-opt"><span class="help-opt-name">Afficher les avions</span><span class="help-opt-desc">Comme le bouton avion.</span></div>
+<div class="help-opt"><span class="help-opt-name">Afficher les flèches de vent</span><span class="help-opt-desc">Comme le bouton vent (désactivé par défaut).</span></div>
+<div class="help-opt"><span class="help-opt-name">Boutons des couches sur la carte</span><span class="help-opt-desc">Affiche ou masque les trois boutons ; les couches gardent alors l'état choisi ici.</span></div>
+<p class="help-opt-group">Pluie</p>
+<div class="help-opt"><span class="help-opt-name">Opacité du radar (%)</span><span class="help-opt-desc">Transparence de la couche de pluie.</span></div>
+<div class="help-opt"><span class="help-opt-name">Afficher la légende des couleurs</span><span class="help-opt-desc">Du léger (bleu) à l'extrême (rose).</span></div>
+<div class="help-opt"><span class="help-opt-name">Lecture automatique de la boucle</span><span class="help-opt-desc">Démarre l'animation dès le chargement.</span></div>
+<div class="help-opt"><span class="help-opt-name">Délai entre images (ms)</span><span class="help-opt-desc">Vitesse de l'animation.</span></div>
+<div class="help-opt"><span class="help-opt-name">Rafraîchissement du radar (minutes)</span><span class="help-opt-desc">RainViewer publie une image environ toutes les 10 minutes.</span></div>
+<p class="help-opt-group">Alerte pluie</p>
+<div class="help-opt"><span class="help-opt-name">Alerte pluie</span><span class="help-opt-desc">Active le bandeau (activé par défaut).</span></div>
+<div class="help-opt"><span class="help-opt-name">Prévenir jusqu'à (minutes à l'avance)</span><span class="help-opt-desc">60 par défaut, de 15 à 240.</span></div>
+<div class="help-opt"><span class="help-opt-name">Seuil de pluie (mm par quart d'heure)</span><span class="help-opt-desc">0,2 mm par défaut : en dessous, la bruine n'est pas signalée.</span></div>
+<p class="help-opt-group">Vent</p>
+<div class="help-opt"><span class="help-opt-name">Densité des flèches</span><span class="help-opt-desc">Faible, moyenne ou élevée ; chaque flèche est un point demandé au service gratuit.</span></div>
+<div class="help-opt"><span class="help-opt-name">Afficher la vitesse (km/h) sous chaque flèche</span><span class="help-opt-desc">Utile sur une grande tuile.</span></div>
+<div class="help-opt"><span class="help-opt-name">Afficher la légende des couleurs du vent</span><span class="help-opt-desc">Du calme (vert) à la tempête (violet), d'après l'échelle de Beaufort.</span></div>
+<p class="help-opt-group">Avions</p>
+<div class="help-opt"><span class="help-opt-name">Réseau ADS-B</span><span class="help-opt-desc">adsb.lol ou adsb.fi, gratuits et sans clé.</span></div>
+<div class="help-opt"><span class="help-opt-name">Rayon de recherche (milles nautiques)</span><span class="help-opt-desc">100 par défaut ici, la carte radar couvrant une région entière.</span></div>
+<div class="help-opt"><span class="help-opt-name">Nombre max d'avions (les plus proches d'abord)</span><span class="help-opt-desc">Les plus proches de la ville d'abord.</span></div>
+<div class="help-opt"><span class="help-opt-name">Afficher indicatif et altitude</span><span class="help-opt-desc">Étiquette sous chaque avion.</span></div>
+<div class="help-opt"><span class="help-opt-name">Afficher les traînées</span><span class="help-opt-desc">Trajet récent en pointillé.</span></div>
+<div class="help-opt"><span class="help-opt-name">Rafraîchissement des avions (secondes)</span><span class="help-opt-desc">Indépendant du rafraîchissement du radar.</span></div>
+<div class="help-opt"><span class="help-opt-name">Afficher la légende des avions</span><span class="help-opt-desc">Bleu : civil, violet : militaire, gris : au sol, rouge : urgence.</span></div>
+<p class="help-opt-group">Filtres des avions</p>
+<div class="help-opt"><span class="help-opt-name">Altitude minimale (pieds, 0 = aucune)</span><span class="help-opt-desc">Masque les appareils plus bas ; un appareil sans altitude connue est alors masqué aussi.</span></div>
+<div class="help-opt"><span class="help-opt-name">Altitude maximale (pieds, 0 = aucune)</span><span class="help-opt-desc">Masque les appareils plus hauts, par exemple les vols de croisière (au-dessus de 30 000 pieds).</span></div>
+<div class="help-opt"><span class="help-opt-name">Masquer les appareils au sol</span><span class="help-opt-desc">Utile près d'un aéroport, où les avions au parking encombrent la carte.</span></div>
+<div class="help-opt"><span class="help-opt-name">Appareils affichés</span><span class="help-opt-desc">Tous, civils seulement, militaires seulement, hélicoptères seulement, ou tous sauf les hélicoptères. « Militaire » vient de la base du réseau ADS-B choisi, « hélicoptère » de la catégorie transmise par l'appareil : certains ne la transmettent pas. Les filtres s'appliquent avant le « nombre max d'avions ». Les appareils militaires sont dessinés en <b>violet</b>, les urgences (transpondeur 7500, 7600, 7700) restent en rouge.</span></div>
+<p class="help-opt-group">Autres possibilités</p>
+<div class="help-opt"><span class="help-opt-name">Toucher un avion</span><span class="help-opt-desc">Ouvre son départ et son arrivée quand ils sont connus, comme dans la tuile Avions en vue.</span></div>
+<div class="help-opt"><span class="help-opt-name">Clé CARTO (réglages généraux)</span><span class="help-opt-desc">Même clé que les autres cartes, voir la fiche Radar météo.</span></div>
+`,
+        en: `
+<span class="help-size">Size: 6×6 by default, from 3×3 to 12×16</span>
+
+<h4>Goal</h4>
+<p>Bring together on a single map what the Weather Radar and Planes Overhead tiles show, to save a tile on the board.</p>
+<p><b>What the tile can do:</b></p>
+<ul>
+  <li><b>Rain</b>: the RainViewer radar loop of the last 2 hours, with play, pause and frame by frame, like the Weather Radar tile.</li>
+  <li><b>Wind</b>: the Open-Meteo arrow grid (direction and strength) following the area shown.</li>
+  <li><b>Aircraft</b> in flight around the city (adsb.lol or adsb.fi), with callsign, altitude, trails and departure/arrival with a tap.</li>
+  <li><b>Three layer buttons</b> on the map to show or hide rain, aircraft and wind; the choice is remembered.</li>
+  <li><b>Rain alert</b>: a banner warns when rain is expected over the city in the coming minutes.</li>
+  <li><b>Lock</b> of zoom and position, home view and automatic return, like the Traffic map.</li>
+  <li><b>Aircraft filters</b> (altitude, on the ground, military, helicopters) and <b>legends</b> for rain, wind and aircraft.</li>
+</ul>
+
+<h4>One map, three layers</h4>
+<p>This tile is not a copy: it uses the Weather Radar and Planes Overhead tiles themselves, laid on a single map. Everything explained in their pages applies here, and an improvement to one benefits the other. The Weather Radar and Planes Overhead tiles remain available.</p>
+<p>Under the + and − buttons (top right) are the <b>padlock</b>, the <b>"Back to the home view"</b> button (shown when the map has been moved), the <b>"Memorize this view"</b> button, then the three layer buttons: <b>cloud</b> (rain), <b>plane</b>, <b>wind</b>. A lit button (accent colour) = layer shown. The aircraft count and legend are at the bottom left, above the radar playback controls.</p>
+
+<h4>The rain alert</h4>
+<p>RainViewer no longer offers a free forecast: the alert comes from <b>Open-Meteo's quarter-hour forecast</b> (Météo-France AROME model over France), for the tile's city. A blue banner "Rain expected around 21:45 (in 25 min, 1.2 mm)" appears at the top of the map when a quarter hour exceeds the threshold within the chosen time; it turns red "Raining now" when the current quarter hour is rainy. It disappears by itself; checked every 10 minutes.</p>
+
+<h4>Options</h4>
+<p class="help-sub">In the order of the tile's settings window, with the exact labels.</p>
+<p class="help-opt-group">Location &amp; map</p>
+<div class="help-opt"><span class="help-opt-name">City</span><span class="help-opt-desc">Map centre, aircraft search centre and rain alert location.</span></div>
+<div class="help-opt"><span class="help-opt-name">Initial zoom</span><span class="help-opt-desc">6 by default, like the Weather Radar tile.</span></div>
+<div class="help-opt"><span class="help-opt-name">Base map</span><span class="help-opt-desc">Voyager, dark, light, or automatic following the theme.</span></div>
+<div class="help-opt"><span class="help-opt-name">Lock zoom and position of the map</span><span class="help-opt-desc">Same as the padlock. Locking memorizes the displayed view as the home view; rain, wind and aircraft keep updating.</span></div>
+<div class="help-opt"><span class="help-opt-name">Return to the home view after (minutes, 0 = never)</span><span class="help-opt-desc">Unlocked and moved, the map goes back to the home view after this long without being touched.</span></div>
+<div class="help-opt"><span class="help-opt-name">Home view</span><span class="help-opt-desc">Hidden setting, filled by the padlock and the "Memorize this view" button. Valid for the city and initial zoom it was taken with.</span></div>
+<p class="help-opt-group">Layers</p>
+<div class="help-opt"><span class="help-opt-name">Show rain (radar)</span><span class="help-opt-desc">Same as the cloud button. With rain hidden, its legend and playback controls disappear too.</span></div>
+<div class="help-opt"><span class="help-opt-name">Show aircraft</span><span class="help-opt-desc">Same as the plane button.</span></div>
+<div class="help-opt"><span class="help-opt-name">Show wind arrows</span><span class="help-opt-desc">Same as the wind button (off by default).</span></div>
+<div class="help-opt"><span class="help-opt-name">Layer buttons on the map</span><span class="help-opt-desc">Shows or hides the three buttons; layers then keep the state chosen here.</span></div>
+<p class="help-opt-group">Rain</p>
+<div class="help-opt"><span class="help-opt-name">Radar opacity (%)</span><span class="help-opt-desc">Transparency of the rain layer.</span></div>
+<div class="help-opt"><span class="help-opt-name">Show color legend</span><span class="help-opt-desc">From light (blue) to extreme (pink).</span></div>
+<div class="help-opt"><span class="help-opt-name">Autoplay the loop</span><span class="help-opt-desc">Starts the animation as soon as it loads.</span></div>
+<div class="help-opt"><span class="help-opt-name">Frame delay (ms)</span><span class="help-opt-desc">Animation speed.</span></div>
+<div class="help-opt"><span class="help-opt-name">Radar refresh (minutes)</span><span class="help-opt-desc">RainViewer publishes a frame roughly every 10 minutes.</span></div>
+<p class="help-opt-group">Rain alert</p>
+<div class="help-opt"><span class="help-opt-name">Rain alert</span><span class="help-opt-desc">Turns the banner on (on by default).</span></div>
+<div class="help-opt"><span class="help-opt-name">Warn up to (minutes ahead)</span><span class="help-opt-desc">60 by default, from 15 to 240.</span></div>
+<div class="help-opt"><span class="help-opt-name">Rain threshold (mm per quarter hour)</span><span class="help-opt-desc">0.2 mm by default: below it, drizzle is not reported.</span></div>
+<p class="help-opt-group">Wind</p>
+<div class="help-opt"><span class="help-opt-name">Arrow density</span><span class="help-opt-desc">Low, medium or high; each arrow is one point asked of the free service.</span></div>
+<div class="help-opt"><span class="help-opt-name">Show wind speed (km/h) under each arrow</span><span class="help-opt-desc">Handy on a large tile.</span></div>
+<div class="help-opt"><span class="help-opt-name">Show the wind color legend</span><span class="help-opt-desc">From calm (green) to storm (purple), following the Beaufort scale.</span></div>
+<p class="help-opt-group">Aircraft</p>
+<div class="help-opt"><span class="help-opt-name">ADS-B network</span><span class="help-opt-desc">adsb.lol or adsb.fi, free and keyless.</span></div>
+<div class="help-opt"><span class="help-opt-name">Search radius (nautical miles)</span><span class="help-opt-desc">100 by default here, the radar map covering a whole region.</span></div>
+<div class="help-opt"><span class="help-opt-name">Max aircraft shown (closest first)</span><span class="help-opt-desc">Closest to the city first.</span></div>
+<div class="help-opt"><span class="help-opt-name">Show callsign and altitude labels</span><span class="help-opt-desc">Label under each aircraft.</span></div>
+<div class="help-opt"><span class="help-opt-name">Show flight trails</span><span class="help-opt-desc">Recent path as a dotted line.</span></div>
+<div class="help-opt"><span class="help-opt-name">Aircraft refresh (seconds)</span><span class="help-opt-desc">Independent from the radar refresh.</span></div>
+<div class="help-opt"><span class="help-opt-name">Show the aircraft legend</span><span class="help-opt-desc">Blue: civil, purple: military, grey: on the ground, red: emergency.</span></div>
+<p class="help-opt-group">Aircraft filters</p>
+<div class="help-opt"><span class="help-opt-name">Minimum altitude (feet, 0 = none)</span><span class="help-opt-desc">Hides lower aircraft; an aircraft with no known altitude is then hidden too.</span></div>
+<div class="help-opt"><span class="help-opt-name">Maximum altitude (feet, 0 = none)</span><span class="help-opt-desc">Hides higher aircraft, for example cruising flights (above 30,000 feet).</span></div>
+<div class="help-opt"><span class="help-opt-name">Hide aircraft on the ground</span><span class="help-opt-desc">Handy near an airport, where parked aircraft clutter the map.</span></div>
+<div class="help-opt"><span class="help-opt-name">Aircraft shown</span><span class="help-opt-desc">All, civil only, military only, helicopters only, or all but helicopters. "Military" comes from the chosen ADS-B network's database, "helicopter" from the category the aircraft transmits: some do not transmit it. Filters apply before the "max aircraft". Military aircraft are drawn in <b>purple</b>; emergencies (squawk 7500, 7600, 7700) stay red.</span></div>
+<p class="help-opt-group">Other possibilities</p>
+<div class="help-opt"><span class="help-opt-name">Tap an aircraft</span><span class="help-opt-desc">Shows its departure and arrival when known, as in the Planes Overhead tile.</span></div>
+<div class="help-opt"><span class="help-opt-name">CARTO key (general settings)</span><span class="help-opt-desc">Same key as the other maps, see the Weather Radar page.</span></div>
 `
       }
     },

@@ -284,6 +284,113 @@
         "en": "Display",
         "fr": "Affichage"
       }
+    },
+    {
+      "key": "planeAltMin",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 60000,
+      "step": 500,
+      "label": {
+        "fr": "Altitude minimale (pieds, 0 = aucune)",
+        "en": "Minimum altitude (feet, 0 = none)"
+      },
+      "group": {
+        "fr": "Filtres des avions",
+        "en": "Aircraft filters"
+      },
+      "hint": {
+        "fr": "Masque les appareils plus bas. Un appareil sans altitude connue est alors masqué aussi.",
+        "en": "Hides lower aircraft. An aircraft with no known altitude is then hidden too."
+      }
+    },
+    {
+      "key": "planeAltMax",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 60000,
+      "step": 500,
+      "label": {
+        "fr": "Altitude maximale (pieds, 0 = aucune)",
+        "en": "Maximum altitude (feet, 0 = none)"
+      },
+      "group": {
+        "fr": "Filtres des avions",
+        "en": "Aircraft filters"
+      },
+      "hint": {
+        "fr": "Masque les appareils plus hauts, par exemple les vols de croisière au-dessus de 30 000 pieds.",
+        "en": "Hides higher aircraft, for example cruising flights above 30,000 feet."
+      }
+    },
+    {
+      "key": "hideGround",
+      "type": "checkbox",
+      "default": false,
+      "label": {
+        "fr": "Masquer les appareils au sol",
+        "en": "Hide aircraft on the ground"
+      },
+      "group": {
+        "fr": "Filtres des avions",
+        "en": "Aircraft filters"
+      }
+    },
+    {
+      "key": "planeKind",
+      "type": "select",
+      "default": "all",
+      "label": {
+        "fr": "Appareils affichés",
+        "en": "Aircraft shown"
+      },
+      "group": {
+        "fr": "Filtres des avions",
+        "en": "Aircraft filters"
+      },
+      "options": [
+        {
+          "value": "all",
+          "label": {
+            "fr": "Tous",
+            "en": "All"
+          }
+        },
+        {
+          "value": "civil",
+          "label": {
+            "fr": "Civils seulement",
+            "en": "Civil only"
+          }
+        },
+        {
+          "value": "military",
+          "label": {
+            "fr": "Militaires seulement",
+            "en": "Military only"
+          }
+        },
+        {
+          "value": "helicopter",
+          "label": {
+            "fr": "Hélicoptères seulement",
+            "en": "Helicopters only"
+          }
+        },
+        {
+          "value": "nohelicopter",
+          "label": {
+            "fr": "Tous sauf les hélicoptères",
+            "en": "All but helicopters"
+          }
+        }
+      ],
+      "hint": {
+        "fr": "Militaire : d'après la base du réseau ADS-B choisi ; hélicoptère : d'après la catégorie transmise par l'appareil. Certains appareils ne transmettent pas ces informations.",
+        "en": "Military: from the chosen ADS-B network's database; helicopter: from the category the aircraft transmits. Some aircraft do not transmit this information."
+      }
     }
   ]
 }

@@ -84,7 +84,11 @@
     async init() {
       const i18n = this.ctx.i18n;
       const s = this.ctx.settings;
-      const showLegend = s.showLegend !== false;
+      /* showRain (1.185.0, tuile Carte meteo & avions) : la couche pluie
+         peut etre masquee ; absent = affichee, comme avant.
+         showRain: the rain layer can be hidden; absent = shown. */
+      const rainOn = s.showRain !== false;
+      const showLegend = rainOn && s.showLegend !== false;
       const showWindLegend = s.showWind === true && s.showWindLegend !== false;
       this.ctx.el.innerHTML = `
         <div class="pw-radar">
@@ -105,7 +109,7 @@
               <span>${i18n.t("radar.legend.windStorm")}</span>
             </div>
           </div>
-          <div class="pwrd-panel">
+          <div class="pwrd-panel" ${rainOn ? "" : "hidden"}>
             <span class="pwrd-time">${i18n.t("common.loading")}</span>
             <div class="pwrd-controls">
               <button type="button" class="pwrd-btn pwrd-prev">‹</button>
@@ -119,6 +123,7 @@
       this.playBtn = this.ctx.el.querySelector(".pwrd-play");
       this.legendEl = this.ctx.el.querySelector(".pwrd-legend");
       this.windLegendEl = this.ctx.el.querySelector(".pwrd-legend-wind");
+      this.panelEl = this.ctx.el.querySelector(".pwrd-panel");
 
       const on = (sel, fn) => this.ctx.el.querySelector(sel).addEventListener("pointerup", (e) => {
         // pointerup plutot que click : sur ce navigateur kiosque tactile,
@@ -151,7 +156,7 @@
         return;
       }
       this.buildMap();
-      await this.loadFrames();
+      if (s.showRain !== false) await this.loadFrames();
       this.loadWind(); // en parallele : ne doit pas retarder l'affichage du radar / in parallel: mustn't delay the radar display
       this.arm();
     }
@@ -216,7 +221,9 @@
       // rainviewer.com: mandatory under RainViewer's free terms of use,
       // in addition to OpenStreetMap/CARTO for the base map and Leaflet
       // (default prefix, kept).
-      L.control.attribution({ position: "bottomright" })
+      // Garde pour la tuile Carte meteo & avions (credit ADS-B ajoute).
+      // Kept for the Weather & aircraft map tile (adds the ADS-B credit).
+      this.attribution = L.control.attribution({ position: "bottomright" })
         .addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank">CARTO</a> &middot; <a href="https://www.rainviewer.com" target="_blank">Weather data by RainViewer</a>')
         .addTo(this.map);
 
@@ -374,6 +381,7 @@
     }
 
     async loadFrames() {
+      if (this.ctx.settings.showRain === false) return;
       try {
         const data = await fetch(API_URL).then((r) => r.json());
         this.host = data.host;
@@ -528,9 +536,15 @@
         this.init();
         return;
       }
-      this.map.setZoom(Number(settings.zoom) || 6);
+      if (settings.zoom !== old.zoom) this.map.setZoom(Number(settings.zoom) || 6);
+      const rainOn = settings.showRain !== false;
+      if (rainOn !== (old.showRain !== false)) {
+        if (rainOn) this.loadFrames();
+        else { this.clearLayerCache(); this.frames = []; }
+      }
+      if (this.panelEl) this.panelEl.hidden = !rainOn;
       if (this.currentLayer) this.currentLayer.setOpacity(this.targetOpacity());
-      if (this.legendEl) this.legendEl.hidden = settings.showLegend === false;
+      if (this.legendEl) this.legendEl.hidden = !rainOn || settings.showLegend === false;
       if (this.windLegendEl) {
         this.windLegendEl.hidden = !(settings.showWind === true && settings.showWindLegend !== false);
       }

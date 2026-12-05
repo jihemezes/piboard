@@ -1,6 +1,6 @@
 /* ============================================================
    PiBoard - app.js
-   Version 1.185.0
+   Version 1.186.0
 
    Coeur du tableau de bord :
      - grille Gridstack (12 colonnes) et persistance serveur, plus un
@@ -102,6 +102,14 @@
 
   window.PiBoard = {
     registerWidget(id, klass) { widgetClasses.set(id, klass); },
+    /* Charge le code d'une autre tuile et rend sa classe (1.185.0) : la
+       tuile Carte meteo & avions reutilise telles quelles les tuiles Radar
+       meteo et Avions en vue. Resout null si la tuile est inconnue.
+       Loads another tile's code and returns its class: the Weather &
+       aircraft map tile reuses the Radar and Planes tiles as they are. */
+    loadWidget(id) {
+      return ensureWidget(id).then(() => widgetClasses.get(id) || null);
+    },
     /* Ouvre la bibliotheque d'images pour une tuile. Expose ici pour que
        les widgets n'aient pas a la reimplementer : ils fournissent leur
        identifiant media, la section qui les concerne, et ce qu'il faut
@@ -5491,7 +5499,7 @@
      touching this table is therefore harmless, it will simply show up
      at the end of the catalog rather than disappearing. */
   const CATALOG_FAMILIES = [
-    { key: "weather", ids: ["weather", "radar", "airquality", "astronomy"] },
+    { key: "weather", ids: ["weather", "radar", "skymap", "airquality", "astronomy"] },
     /* La tuile Bourse rejoint Cryptos dans "Informations" : on cherche
        les deux au meme endroit. Une famille "Finance" distincte se
        defendrait, mais elle deplacerait Cryptos, dont la place ici
@@ -10426,7 +10434,7 @@
      The three tiles sharing the CARTO base map. An explicit list rather
      than detection: a tile showing no map has no reason to be
      restarted, and a needless remount re-fires network calls. */
-  const MAP_WIDGETS = ["traffic", "radar", "planes"];
+  const MAP_WIDGETS = ["traffic", "radar", "planes", "skymap"];
 
   function remountMapTiles() {
     for (const rec of tiles.values()) {

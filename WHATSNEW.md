@@ -32,6 +32,25 @@
 
 # Nouveautes / What's new
 
+## 1.186.0
+
+**Carte météo & avions : la pluie, le vent et les avions sur une seule carte**
+
+Une nouvelle tuile réunit le radar de pluie, les flèches de vent et les avions en vol : trois boutons sur la carte
+affichent ou masquent chaque couche. Un bandeau vous prévient quand la pluie arrive sur votre ville, la vue peut
+être verrouillée comme sur la carte de trafic, et les avions se filtrent par altitude, au sol, militaires ou
+hélicoptères (ces filtres arrivent aussi dans la tuile Avions en vue). Les tuiles Radar météo et Avions en vue
+restent disponibles.
+
+---
+
+**Weather & aircraft map: rain, wind and aircraft on one map**
+
+A new tile brings together the rain radar, wind arrows and aircraft in flight: three buttons on the map show or
+hide each layer. A banner warns you when rain is coming to your city, the view can be locked as on the traffic
+map, and aircraft can be filtered by altitude, on the ground, military or helicopters (these filters also come to
+the Planes Overhead tile). The Weather Radar and Planes Overhead tiles remain available.
+
 ## 1.185.0
 
 **PiBoard démarre même quand son port est pris**

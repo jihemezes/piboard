@@ -1,0 +1,649 @@
+{
+  "id": "skymap",
+  "version": "1.0.0",
+  "name": {
+    "fr": "Carte météo & avions",
+    "en": "Weather & aircraft map"
+  },
+  "description": {
+    "fr": "Une seule carte pour la pluie (radar animé RainViewer), le vent (flèches Open-Meteo) et les avions en vol (ADS-B), chaque couche activable d'un geste. Alerte quand la pluie arrive sur la ville, verrou du zoom et de la position, filtres d'avions et légendes.",
+    "en": "A single map for rain (RainViewer animated radar), wind (Open-Meteo arrows) and aircraft in flight (ADS-B), each layer switchable with one tap. Alert when rain is coming to the city, zoom and position lock, aircraft filters and legends."
+  },
+  "tagline": {
+    "fr": "Pluie, vent et avions sur une même carte.",
+    "en": "Rain, wind and aircraft on one map."
+  },
+  "size": {
+    "w": 6,
+    "h": 6,
+    "minW": 3,
+    "minH": 3,
+    "maxW": 12,
+    "maxH": 16
+  },
+  "settings": [
+    {
+      "key": "city",
+      "type": "text",
+      "default": "Toulouse",
+      "label": {
+        "en": "City",
+        "fr": "Ville"
+      },
+      "group": {
+        "fr": "Emplacement & carte",
+        "en": "Location & map"
+      }
+    },
+    {
+      "key": "zoom",
+      "type": "number",
+      "default": 6,
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "label": {
+        "en": "Initial zoom",
+        "fr": "Zoom initial"
+      },
+      "hint": {
+        "en": "The map can still be freely panned and zoomed afterwards; this only sets the starting view.",
+        "fr": "La carte reste ensuite librement déplaçable et zoomable ; ceci ne fixe que la vue de départ."
+      },
+      "group": {
+        "fr": "Emplacement & carte",
+        "en": "Location & map"
+      }
+    },
+    {
+      "key": "basemap",
+      "type": "select",
+      "default": "voyager",
+      "label": {
+        "en": "Base map",
+        "fr": "Fond de carte"
+      },
+      "options": [
+        {
+          "value": "voyager",
+          "label": {
+            "en": "Voyager (roads, colored)",
+            "fr": "Voyager (routier, coloré)"
+          }
+        },
+        {
+          "value": "dark",
+          "label": {
+            "en": "Dark",
+            "fr": "Sombre"
+          }
+        },
+        {
+          "value": "light",
+          "label": {
+            "en": "Light",
+            "fr": "Clair"
+          }
+        },
+        {
+          "value": "auto",
+          "label": {
+            "en": "Auto — follows PiBoard's theme",
+            "fr": "Auto — suit le thème de PiBoard"
+          }
+        }
+      ],
+      "group": {
+        "fr": "Emplacement & carte",
+        "en": "Location & map"
+      }
+    },
+    {
+      "key": "mapLocked",
+      "type": "checkbox",
+      "default": false,
+      "label": {
+        "en": "Lock zoom and position of the map",
+        "fr": "Verrouiller le zoom et la position de la carte"
+      },
+      "hint": {
+        "fr": "Équivaut au cadenas sous les boutons +/− de la carte. Verrouiller mémorise la vue affichée comme vue d'origine ; pluie, vent et avions continuent de se mettre à jour.",
+        "en": "Same as the padlock under the +/- buttons on the map. Locking memorizes the displayed view as the home view; rain, wind and aircraft keep updating."
+      },
+      "group": {
+        "fr": "Emplacement & carte",
+        "en": "Location & map"
+      }
+    },
+    {
+      "key": "autoReturnMinutes",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "label": {
+        "en": "Return to the home view after (minutes, 0 = never)",
+        "fr": "Retour à la vue d'origine après (minutes, 0 = jamais)"
+      },
+      "hint": {
+        "en": "When the map is unlocked and has been moved, it goes back to the home view after this long without being touched.",
+        "fr": "Carte déverrouillée et déplacée : elle revient seule à la vue d'origine après ce délai sans y toucher."
+      },
+      "group": {
+        "fr": "Emplacement & carte",
+        "en": "Location & map"
+      }
+    },
+    {
+      "key": "homeView",
+      "type": "text",
+      "default": "",
+      "hidden": true,
+      "label": {
+        "en": "Home view",
+        "fr": "Vue d'origine"
+      },
+      "group": {
+        "fr": "Emplacement & carte",
+        "en": "Location & map"
+      }
+    },
+    {
+      "key": "showRain",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "fr": "Afficher la pluie (radar)",
+        "en": "Show rain (radar)"
+      },
+      "group": {
+        "fr": "Couches",
+        "en": "Layers"
+      }
+    },
+    {
+      "key": "showPlanes",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "fr": "Afficher les avions",
+        "en": "Show aircraft"
+      },
+      "group": {
+        "fr": "Couches",
+        "en": "Layers"
+      }
+    },
+    {
+      "key": "showWind",
+      "type": "checkbox",
+      "default": false,
+      "label": {
+        "en": "Show wind arrows",
+        "fr": "Afficher les flèches de vent"
+      },
+      "hint": {
+        "en": "A grid of arrows over the map showing the current wind, each pointing where the wind is blowing TO, colored by strength. The grid follows the displayed area: zooming in tightens it onto the zone you're looking at.",
+        "fr": "Une grille de flèches sur la carte montrant le vent actuel, chacune pointant VERS OÙ souffle le vent, colorée selon sa force. La grille suit la zone affichée : zoomer la resserre sur ce que vous regardez."
+      },
+      "group": {
+        "fr": "Couches",
+        "en": "Layers"
+      }
+    },
+    {
+      "key": "layerButtons",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "fr": "Boutons des couches sur la carte",
+        "en": "Layer buttons on the map"
+      },
+      "group": {
+        "fr": "Couches",
+        "en": "Layers"
+      },
+      "hint": {
+        "fr": "Trois boutons sous le cadenas (pluie, avions, vent) pour afficher ou masquer chaque couche d'un geste. Le choix est mémorisé.",
+        "en": "Three buttons under the padlock (rain, aircraft, wind) to show or hide each layer with one tap. The choice is remembered."
+      }
+    },
+    {
+      "key": "opacity",
+      "type": "number",
+      "default": 75,
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "label": {
+        "en": "Radar opacity (%)",
+        "fr": "Opacité du radar (%)"
+      },
+      "group": {
+        "fr": "Pluie",
+        "en": "Rain"
+      }
+    },
+    {
+      "key": "showLegend",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "en": "Show color legend",
+        "fr": "Afficher la légende des couleurs"
+      },
+      "hint": {
+        "en": "A small reference bar explaining the radar colors, from light (blue) to extreme (pink) precipitation.",
+        "fr": "Une petite barre de référence expliquant les couleurs du radar, du léger (bleu) à l'extrême (rose)."
+      },
+      "group": {
+        "fr": "Pluie",
+        "en": "Rain"
+      }
+    },
+    {
+      "key": "autoplay",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "en": "Autoplay the loop",
+        "fr": "Lecture automatique de la boucle"
+      },
+      "group": {
+        "fr": "Pluie",
+        "en": "Rain"
+      }
+    },
+    {
+      "key": "animationSpeed",
+      "type": "number",
+      "default": 900,
+      "min": 200,
+      "max": 2000,
+      "step": 100,
+      "label": {
+        "en": "Frame delay (ms)",
+        "fr": "Délai entre images (ms)"
+      },
+      "group": {
+        "fr": "Pluie",
+        "en": "Rain"
+      }
+    },
+    {
+      "key": "refresh",
+      "type": "number",
+      "default": 10,
+      "min": 5,
+      "max": 60,
+      "step": 5,
+      "label": {
+        "fr": "Rafraîchissement du radar (minutes)",
+        "en": "Radar refresh (minutes)"
+      },
+      "hint": {
+        "en": "RainViewer publishes a new radar frame roughly every 10 minutes.",
+        "fr": "RainViewer publie une nouvelle image radar environ toutes les 10 minutes."
+      },
+      "group": {
+        "fr": "Pluie",
+        "en": "Rain"
+      }
+    },
+    {
+      "key": "rainAlert",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "fr": "Alerte pluie",
+        "en": "Rain alert"
+      },
+      "group": {
+        "fr": "Alerte pluie",
+        "en": "Rain alert"
+      },
+      "hint": {
+        "fr": "Bandeau en haut de la carte quand Open-Meteo prévoit de la pluie sur la ville (prévision au quart d'heure).",
+        "en": "Banner at the top of the map when Open-Meteo forecasts rain over the city (quarter-hour forecast)."
+      }
+    },
+    {
+      "key": "rainAlertMinutes",
+      "type": "number",
+      "default": 60,
+      "min": 15,
+      "max": 240,
+      "step": 15,
+      "label": {
+        "fr": "Prévenir jusqu'à (minutes à l'avance)",
+        "en": "Warn up to (minutes ahead)"
+      },
+      "group": {
+        "fr": "Alerte pluie",
+        "en": "Rain alert"
+      }
+    },
+    {
+      "key": "rainAlertThreshold",
+      "type": "number",
+      "default": 0.2,
+      "min": 0.1,
+      "max": 10,
+      "step": 0.1,
+      "label": {
+        "fr": "Seuil de pluie (mm par quart d'heure)",
+        "en": "Rain threshold (mm per quarter hour)"
+      },
+      "group": {
+        "fr": "Alerte pluie",
+        "en": "Rain alert"
+      },
+      "hint": {
+        "fr": "En dessous, la bruine n'est pas signalée.",
+        "en": "Below it, drizzle is not reported."
+      }
+    },
+    {
+      "key": "windDensity",
+      "type": "select",
+      "default": "medium",
+      "label": {
+        "en": "Arrow density",
+        "fr": "Densité des flèches"
+      },
+      "options": [
+        {
+          "value": "low",
+          "label": {
+            "en": "Low (fewer, clearer)",
+            "fr": "Faible (moins nombreuses, plus lisibles)"
+          }
+        },
+        {
+          "value": "medium",
+          "label": {
+            "en": "Medium",
+            "fr": "Moyenne"
+          }
+        },
+        {
+          "value": "high",
+          "label": {
+            "en": "High (more detail)",
+            "fr": "Élevée (plus de détail)"
+          }
+        }
+      ],
+      "hint": {
+        "en": "Each arrow is one point queried from the weather service. A denser grid gives more detail but asks the free service for more — medium is a good balance on a typical tile.",
+        "fr": "Chaque flèche correspond à un point interrogé auprès du service météo. Une grille plus dense donne plus de détail mais sollicite davantage le service gratuit — « moyenne » est un bon compromis sur une tuile classique."
+      },
+      "group": {
+        "fr": "Vent",
+        "en": "Wind"
+      }
+    },
+    {
+      "key": "showWindLabels",
+      "type": "checkbox",
+      "default": false,
+      "label": {
+        "en": "Show wind speed (km/h) under each arrow",
+        "fr": "Afficher la vitesse (km/h) sous chaque flèche"
+      },
+      "group": {
+        "fr": "Vent",
+        "en": "Wind"
+      }
+    },
+    {
+      "key": "showWindLegend",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "en": "Show the wind color legend",
+        "fr": "Afficher la légende des couleurs du vent"
+      },
+      "group": {
+        "fr": "Vent",
+        "en": "Wind"
+      }
+    },
+    {
+      "key": "source",
+      "type": "select",
+      "default": "adsblol",
+      "label": {
+        "en": "ADS-B network",
+        "fr": "Réseau ADS-B"
+      },
+      "hint": {
+        "en": "Both are free, keyless, community-run networks aggregating volunteer receivers, with the same data format. If one has a coverage gap or an outage near you, try the other.",
+        "fr": "Les deux sont des réseaux communautaires gratuits et sans clé, alimentés par des récepteurs bénévoles, avec le même format de données. En cas de trou de couverture ou de panne près de chez vous, essayez l'autre."
+      },
+      "options": [
+        {
+          "value": "adsblol",
+          "label": {
+            "en": "adsb.lol",
+            "fr": "adsb.lol"
+          }
+        },
+        {
+          "value": "adsbfi",
+          "label": {
+            "en": "adsb.fi",
+            "fr": "adsb.fi"
+          }
+        }
+      ],
+      "group": {
+        "fr": "Avions",
+        "en": "Aircraft"
+      }
+    },
+    {
+      "key": "radius",
+      "type": "number",
+      "default": 100,
+      "min": 5,
+      "max": 100,
+      "step": 5,
+      "label": {
+        "en": "Search radius (nautical miles)",
+        "fr": "Rayon de recherche (milles nautiques)"
+      },
+      "group": {
+        "fr": "Avions",
+        "en": "Aircraft"
+      }
+    },
+    {
+      "key": "maxPlanes",
+      "type": "number",
+      "default": 30,
+      "min": 5,
+      "max": 100,
+      "step": 5,
+      "label": {
+        "en": "Max aircraft shown (closest first)",
+        "fr": "Nombre max d'avions (les plus proches d'abord)"
+      },
+      "group": {
+        "fr": "Avions",
+        "en": "Aircraft"
+      }
+    },
+    {
+      "key": "showLabels",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "en": "Show callsign and altitude labels",
+        "fr": "Afficher indicatif et altitude"
+      },
+      "group": {
+        "fr": "Avions",
+        "en": "Aircraft"
+      }
+    },
+    {
+      "key": "showTrails",
+      "type": "checkbox",
+      "default": false,
+      "label": {
+        "en": "Show flight trails",
+        "fr": "Afficher les traînées"
+      },
+      "hint": {
+        "en": "A thin dashed line behind each aircraft, showing its recent path. Builds up from when the tile loads — there's no historical track to draw from at first.",
+        "fr": "Une fine ligne pointillée derrière chaque avion, montrant son trajet récent. Se construit à partir du chargement de la tuile — il n'y a pas d'historique à tracer au tout début."
+      },
+      "group": {
+        "fr": "Avions",
+        "en": "Aircraft"
+      }
+    },
+    {
+      "key": "planeRefresh",
+      "type": "number",
+      "default": 20,
+      "min": 15,
+      "max": 120,
+      "step": 5,
+      "label": {
+        "fr": "Rafraîchissement des avions (secondes)",
+        "en": "Aircraft refresh (seconds)"
+      },
+      "group": {
+        "fr": "Avions",
+        "en": "Aircraft"
+      }
+    },
+    {
+      "key": "showPlaneLegend",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "fr": "Afficher la légende des avions",
+        "en": "Show the aircraft legend"
+      },
+      "group": {
+        "fr": "Avions",
+        "en": "Aircraft"
+      },
+      "hint": {
+        "fr": "Couleurs des appareils : civil, militaire, au sol, urgence (transpondeur 7500, 7600 ou 7700).",
+        "en": "Aircraft colours: civil, military, on the ground, emergency (squawk 7500, 7600 or 7700)."
+      }
+    },
+    {
+      "key": "planeAltMin",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 60000,
+      "step": 500,
+      "label": {
+        "fr": "Altitude minimale (pieds, 0 = aucune)",
+        "en": "Minimum altitude (feet, 0 = none)"
+      },
+      "group": {
+        "fr": "Filtres des avions",
+        "en": "Aircraft filters"
+      },
+      "hint": {
+        "fr": "Masque les appareils plus bas. Un appareil sans altitude connue est alors masqué aussi.",
+        "en": "Hides lower aircraft. An aircraft with no known altitude is then hidden too."
+      }
+    },
+    {
+      "key": "planeAltMax",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 60000,
+      "step": 500,
+      "label": {
+        "fr": "Altitude maximale (pieds, 0 = aucune)",
+        "en": "Maximum altitude (feet, 0 = none)"
+      },
+      "group": {
+        "fr": "Filtres des avions",
+        "en": "Aircraft filters"
+      },
+      "hint": {
+        "fr": "Masque les appareils plus hauts, par exemple les vols de croisière au-dessus de 30 000 pieds.",
+        "en": "Hides higher aircraft, for example cruising flights above 30,000 feet."
+      }
+    },
+    {
+      "key": "hideGround",
+      "type": "checkbox",
+      "default": false,
+      "label": {
+        "fr": "Masquer les appareils au sol",
+        "en": "Hide aircraft on the ground"
+      },
+      "group": {
+        "fr": "Filtres des avions",
+        "en": "Aircraft filters"
+      }
+    },
+    {
+      "key": "planeKind",
+      "type": "select",
+      "default": "all",
+      "label": {
+        "fr": "Appareils affichés",
+        "en": "Aircraft shown"
+      },
+      "group": {
+        "fr": "Filtres des avions",
+        "en": "Aircraft filters"
+      },
+      "options": [
+        {
+          "value": "all",
+          "label": {
+            "fr": "Tous",
+            "en": "All"
+          }
+        },
+        {
+          "value": "civil",
+          "label": {
+            "fr": "Civils seulement",
+            "en": "Civil only"
+          }
+        },
+        {
+          "value": "military",
+          "label": {
+            "fr": "Militaires seulement",
+            "en": "Military only"
+          }
+        },
+        {
+          "value": "helicopter",
+          "label": {
+            "fr": "Hélicoptères seulement",
+            "en": "Helicopters only"
+          }
+        },
+        {
+          "value": "nohelicopter",
+          "label": {
+            "fr": "Tous sauf les hélicoptères",
+            "en": "All but helicopters"
+          }
+        }
+      ],
+      "hint": {
+        "fr": "Militaire : d'après la base du réseau ADS-B choisi ; hélicoptère : d'après la catégorie transmise par l'appareil. Certains appareils ne transmettent pas ces informations.",
+        "en": "Military: from the chosen ADS-B network's database; helicopter: from the category the aircraft transmits. Some aircraft do not transmit this information."
+      }
+    }
+  ]
+}
