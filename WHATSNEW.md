@@ -32,6 +32,22 @@
 
 # Nouveautes / What's new
 
+## 1.185.0
+
+**PiBoard démarre même quand son port est pris**
+
+Si le port 8090 est déjà utilisé ou réservé par Windows (après une mise à jour, avec Hyper-V, WSL ou Docker),
+PiBoard ne s'arrête plus sur une erreur : il essaie les ports suivants puis un port libre, et le signale dans
+Réglages → Mises à jour et projet → Serveur interne, où vous pouvez aussi choisir votre port préféré.
+
+---
+
+**PiBoard starts even when its port is taken**
+
+If port 8090 is already in use or reserved by Windows (after an update, with Hyper-V, WSL or Docker), PiBoard no
+longer stops on an error: it tries the following ports then a free one, and says so in Settings → Updates and
+project → Internal server, where you can also choose your preferred port.
+
 ## 1.184.0
 
 **Courriel : votre NAS Synology et vos serveurs maison**

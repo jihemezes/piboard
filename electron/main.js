@@ -151,7 +151,6 @@ const server = require("../server/index.js");
 const platform = require("../server/platform");
 const { initAutoUpdate, checkForUpdatesManually } = require("./updater");
 
-const DEFAULT_PORT = Number(process.env.PIBOARD_PORT || 8090);
 const WINDOW_STATE_KEY = "window-state";
 
 let mainWindow = null;
@@ -597,24 +596,14 @@ app.on("second-instance", () => {
 
 app.whenReady().then(async () => {
   try {
-    /* Le port par defaut peut etre occupe (une autre instance lancee en
-       ligne de commande, un service tiers...). Plutot que d'echouer, on
-       demande alors au systeme un port libre : la fenetre pointera
-       dessus, personne d'autre n'ayant besoin de connaitre l'adresse.
-       The default port may be busy (another instance started from the
-       command line, a third-party service...). Rather than failing, we
-       then ask the system for a free port: the window will point at it,
-       nobody else needing to know the address. */
-    let started;
-    try {
-      started = await server.start({ port: DEFAULT_PORT, host: "127.0.0.1" });
-    } catch (e) {
-      if (e && e.code === "EADDRINUSE") {
-        started = await server.start({ port: 0, host: "127.0.0.1" });
-      } else {
-        throw e;
-      }
-    }
+    /* Port interne (1.185.0) : le port prefere (8090, ou le reglage
+       « Port interne prefere ») est toujours tente en premier. S'il est
+       refuse -- occupe (EADDRINUSE) ou reserve par Windows (EACCES, service
+       winnat de Hyper-V / WSL / Docker) --, on essaie les 9 suivants puis
+       un port libre du systeme : voir server/portFallback.js.
+       Internal port: the preferred port is always tried first; if busy or
+       reserved by Windows (EACCES, winnat), the next 9 then a free one. */
+    const started = await server.startAuto({ host: "127.0.0.1" });
     serverPort = started.port;
 
     /* Menu de partage du systeme pour la tuile Flux RSS (1.176.0). Electron
@@ -640,7 +629,7 @@ app.whenReady().then(async () => {
     dialog.showErrorBox(
       "PiBoard",
       "Le serveur interne n'a pas pu demarrer / The internal server failed to start:\n\n" +
-        String((e && e.message) || e)
+        require("../server/portFallback").failureMessage(e, platform.id)
     );
     app.quit();
   }

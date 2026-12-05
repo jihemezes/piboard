@@ -1214,6 +1214,24 @@
         <small class="field-hint" data-i18n="contribute.hint">Opens github.com in a new tab. A GitHub account is needed to post — creating one is free. Nothing is sent from PiBoard: you see and edit the text before posting it yourself.</small>
         <p class="hint"><a href="https://github.com/jihemezes/piboard/issues" target="_blank" rel="noopener" data-i18n="contribute.browse">Browse existing tickets</a></p>
       </fieldset>
+
+      <!-- Port interne (1.185.0) : port prefere, tente en premier a chaque
+           demarrage, et etat du port reellement obtenu. Si le port prefere
+           est refuse (occupe, ou reserve par Windows), PiBoard prend un des
+           9 suivants puis un port libre.
+           Internal port: preferred port, tried first at every start, and the
+           port actually obtained. -->
+      <fieldset class="form-section" id="secServerPort" data-help="project">
+        <legend data-i18n="settings.section.serverPort">Internal server</legend>
+        <p class="update-status" id="srvPortStatus"></p>
+        <label class="field">
+          <span data-i18n="settings.serverPort">Preferred internal port</span>
+          <input type="number" id="setServerPort" min="1024" max="65535" step="1" inputmode="numeric">
+          <small class="field-hint" data-i18n="settings.serverPort.hint">Always tried first, at the next start. If it is refused (already in use, or reserved by Windows), PiBoard takes one of the 9 following ports, then any free port. 8090 by default.</small>
+        </label>
+        <small class="field-hint" id="srvPortEnvHint" hidden data-i18n="settings.serverPort.env">This port is imposed by the PIBOARD_PORT variable (Raspberry Pi service, --port option): the field above does not apply here.</small>
+        <small class="field-hint" id="srvPortWinnat" hidden data-i18n="settings.serverPort.winnat">Windows reserves ranges of ports at startup (winnat service of Hyper-V, WSL or Docker), which change after a restart or an update. To free your preferred port again, in an administrator PowerShell: net stop winnat then net start winnat.</small>
+      </fieldset>
         </section>
         </div>
       </main>

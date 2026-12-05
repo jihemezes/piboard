@@ -1028,6 +1028,8 @@ body.touch .modal-card { resize: none; }
    Pi / Linux). The banner is fixed at the top, out of flow: it must not
    shift any tile, and stays below the modals. */
 .update-status { margin: 4px 0 2px; font-size: 13.5px; }
+/* Port interne refuse au demarrage (1.185.0) / preferred port refused */
+#srvPortStatus.srv-port-warn { color: #E8A23A; font-weight: 600; }
 .update-meta { margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 .update-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 

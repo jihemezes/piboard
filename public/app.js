@@ -1,6 +1,6 @@
 /* ============================================================
    PiBoard - app.js
-   Version 1.184.0
+   Version 1.185.0
 
    Coeur du tableau de bord :
      - grille Gridstack (12 colonnes) et persistance serveur, plus un
@@ -10222,6 +10222,43 @@
      clic passent un evenement : seule une chaine compte.
      familyId / sectionId: open straight on a family (and section). Click
      handlers pass an event: only a string counts. */
+  /* Port interne (1.185.0) : etat du port reellement obtenu au demarrage
+     et port prefere (pris en compte au prochain demarrage).
+     Internal port: the port actually obtained, and the preferred port
+     (applied at the next start). */
+  function readServerPortField() {
+    const n = Math.round(Number($("setServerPort").value));
+    return n >= 1024 && n <= 65535 ? n : (Number(settings.serverPort) || 8090);
+  }
+
+  async function refreshServerPortStatus() {
+    const status = $("srvPortStatus");
+    if (!status) return;
+    status.textContent = "";
+    $("srvPortWinnat").hidden = true;
+    $("srvPortEnvHint").hidden = true;
+    let info;
+    try {
+      const r = await fetch("/api/server-port");
+      info = await r.json();
+    } catch (e) {
+      return;
+    }
+    if (!info || !info.port) return;
+    if (info.fallback) {
+      const codes = Array.from(new Set((info.attempts || []).map((a) => a.code))).join(", ");
+      status.textContent = i18n.t("settings.serverPort.fallback")
+        .replace("{preferred}", info.preferred).replace("{port}", info.port).replace("{codes}", codes);
+      status.classList.add("srv-port-warn");
+    } else {
+      status.textContent = i18n.t("settings.serverPort.ok").replace("{port}", info.port);
+      status.classList.remove("srv-port-warn");
+    }
+    $("srvPortEnvHint").hidden = info.source !== "env";
+    // Le rappel winnat ne concerne que Windows / winnat hint: Windows only.
+    $("srvPortWinnat").hidden = info.platform !== "win32";
+  }
+
   function openSettings(familyId, sectionId) {
     $("setLang").value = settings.lang;
     $("setTheme").value = settings.theme;
@@ -10242,6 +10279,8 @@
     $("setShareNotifyMethod").value = settings.shareNotifyMethod === "GET" ? "GET" : "POST";
     $("setShareNotifyBody").value = settings.shareNotifyBody != null ? settings.shareNotifyBody : "{title}\n{url}";
     $("setUpdateChannel").value = settings.updateChannel === "preview" ? "preview" : "stable";
+    $("setServerPort").value = Number(settings.serverPort) || 8090;
+    refreshServerPortStatus();
     $("setDisplayMode").value = settings.displayMode === "dashboard" ? "dashboard" : "classic";
     $("setPageAuto").checked = !!settings.pageAutoAdvance;
     $("setPageAutoSeconds").value = settings.pageAutoSeconds || 30;
@@ -10309,6 +10348,7 @@
       shareNotifyMethod: $("setShareNotifyMethod").value === "GET" ? "GET" : "POST",
       shareNotifyBody: $("setShareNotifyBody").value,
       updateChannel: $("setUpdateChannel").value === "preview" ? "preview" : "stable",
+      serverPort: readServerPortField(),
       displayMode: $("setDisplayMode").value === "dashboard" ? "dashboard" : "classic",
       immersive: $("setImmersive").checked,
       pageAutoAdvance: $("setPageAuto").checked,

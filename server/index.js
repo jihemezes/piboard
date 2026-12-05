@@ -173,6 +173,11 @@ const DEFAULT_SETTINGS = {
      never touched this setting must not end up installing trial
      versions. */
   updateChannel: "stable",
+  /* Port interne prefere (1.185.0). Tente en premier a chaque demarrage ;
+     s'il est refuse, PiBoard prend un des 9 suivants puis un port libre.
+     La variable PIBOARD_PORT (service du Pi, --port) reste prioritaire.
+     Preferred internal port, tried first; PIBOARD_PORT still wins. */
+  serverPort: 8090,
   /* Mode d'affichage du tableau :
        "classic"   : le mode historique -- un plateau, trois tiroirs
                      escamotables, la barre d'outils en bas.
@@ -4394,8 +4399,35 @@ function start(options) {
   });
 }
 
+/* Demarrage avec repli de port (1.185.0) : voir server/portFallback.js.
+   Startup with port fallback. */
+const portFallback = require("./portFallback");
+let portInfo = { port: null, preferred: null, source: null, fallback: false, attempts: [] };
+
+async function startAuto(options) {
+  const opts = options || {};
+  const pref = portFallback.preferredPort(process.env, store.read("settings", {}));
+  const r = await portFallback.listenWithFallback(
+    (port) => start({ port, host: opts.host }),
+    pref.port,
+    { log: (port, code) => console.warn(`[piboard] port ${port} refuse (${code}), essai suivant / port ${port} refused (${code}), trying next`) }
+  );
+  portInfo = { port: r.port, preferred: r.preferred, source: pref.source, fallback: r.fallback, attempts: r.attempts, at: new Date().toISOString() };
+  if (r.fallback) {
+    console.warn(`[piboard] port ${r.preferred} indisponible : PiBoard ecoute sur ${r.port} / port ${r.preferred} unavailable: listening on ${r.port}`);
+  }
+  // Lu par install/piboard-launch.sh pour rouvrir le kiosque sur le bon port.
+  // Read by install/piboard-launch.sh to reopen the kiosk on the right port.
+  try { store.write("runtime-port", portInfo); } catch (e) { /* sans importance / harmless */ }
+  return r;
+}
+
+app.get("/api/server-port", (req, res) => {
+  res.json(Object.assign({}, portInfo, { platform: platform.id, desktopApp: platform.isDesktopApp() }));
+});
+
 if (require.main === module) {
-  start().then(() => {
+  startAuto().then(() => {
     /* Icone « PiBoard » du bureau et du menu (Linux avec bureau, 1.180.0) :
        relance complete sans redemarrer. Voir server/desktopLauncher.js.
        Desktop / menu "PiBoard" icon on Linux. */
@@ -4443,4 +4475,4 @@ app.post("/api/share/native", async (req, res) => {
   } catch (e) { res.status(500).json({ error: String(e.message || e) }); }
 });
 
-module.exports = { app, start, setNativeShare };
+module.exports = { app, start, startAuto, getPortInfo: () => portInfo, setNativeShare };

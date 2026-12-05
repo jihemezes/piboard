@@ -37,7 +37,19 @@ pkill -x chromium-browser 2>/dev/null || true
 sleep 1
 
 # 2. Serveur / server
-up() { curl -fsS -m 3 "${URL}api/settings" >/dev/null 2>&1; }
+# Depuis la 1.185.0, si le port prefere est refuse, le serveur en prend un
+# autre et l'inscrit dans data/runtime-port.json : on le relit a chaque essai.
+# Since 1.185.0 the server may fall back to another port, written to
+# data/runtime-port.json: re-read it on every attempt.
+DATA_DIR="${PIBOARD_DATA:-$(cd "$(dirname "$0")/.." && pwd)/data}"
+runtime_port() { sed -n 's/.*"port":[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$DATA_DIR/runtime-port.json" 2>/dev/null | head -1; }
+up() {
+  local p; p="$(runtime_port)"
+  if [[ -n "$p" && "$p" != "$PORT" ]] && curl -fsS -m 3 "http://localhost:${p}/api/settings" >/dev/null 2>&1; then
+    URL="http://localhost:${p}/"; return 0
+  fi
+  curl -fsS -m 3 "http://localhost:${PORT}/api/settings" >/dev/null 2>&1 && URL="http://localhost:${PORT}/"
+}
 if systemctl restart --no-ask-password piboard.service 2>>"$LOG"; then
   echo "service redemarre / service restarted" >> "$LOG"
 elif command -v pkexec >/dev/null 2>&1 && pkexec systemctl restart piboard.service 2>>"$LOG"; then

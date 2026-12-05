@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.185.0
+
+- **Port interne avec repli, sur les trois systèmes.** Jean-Michel a eu au lancement sous Windows 11 : « Le serveur
+  interne n'a pas pu démarrer — listen EACCES: permission denied 127.0.0.1:8090 ». Cause : le service `winnat`
+  (Hyper-V / WSL / Docker) réserve au démarrage des plages de ports TCP qui changent après un redémarrage ou une
+  mise à jour ; un port réservé renvoie EACCES même sur 127.0.0.1. L'application de bureau ne se repliait que sur
+  EADDRINUSE.
+- Choix de Jean-Michel : **8090 reste toujours tenté en premier**, repli seulement en cas d'échec, sur tous les OS.
+  Nouveau `server/portFallback.js` (pur, fonction d'écoute injectée) : port préféré, puis les 9 suivants, puis un port
+  libre du système, sur EACCES / EADDRINUSE / EPERM / EADDRNOTAVAIL ; autre erreur relancée aussitôt.
+  `startAuto()` dans `server/index.js`, utilisé par `npm start` (service du Pi) et par `electron/main.js`.
+- Port préféré : variable `PIBOARD_PORT` (service du Pi, `--port`) prioritaire, sinon nouveau réglage
+  **« Port interne préféré »** (`serverPort`, Réglages → Mises à jour et projet → Serveur interne), sinon 8090.
+  La section affiche le port réellement obtenu, en orange avec le code d'erreur en cas de repli, et le rappel
+  `net stop winnat` / `net start winnat` sous Windows. Route `GET /api/server-port`.
+- Port obtenu écrit dans `data/runtime-port.json` ; `install/piboard-launch.sh` (icône « PiBoard » du Pi) le relit
+  pour rouvrir le kiosque sur le bon port.
+- Fenêtre d'erreur de l'application de bureau : explication winnat sous Windows si tout échoue.
+- Test : `portFallback.test.js` (vrais sockets : port occupé, EACCES simulé, erreur non prévue). Aide FR/EN.
+
 ## 1.184.0
 
 - **Tuile Courriel : NAS Synology et serveurs auto-hébergés.** Jean-Michel n'arrivait pas à lire un serveur
