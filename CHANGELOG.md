@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.187.0
+
+- **Formule 1 et MotoGP : classements sur 2 ou 3 colonnes.** Jean-Michel demande que les cartes qui affichent les
+  pilotes et leurs temps (essais, qualifs…) passent sur deux colonnes quand la largeur le permet, pour gagner de la
+  hauteur, et la même chose en MotoGP. Ses choix : lecture en colonnes (P1-P11 à gauche, P12-P22 à droite), mode
+  automatique, valable pour tous les tableaux (séances, grille, résultats, championnats), lignes gardées complètes ;
+  extensions retenues : 3 colonnes sur une carte très large, traits Q1/Q2, lignes resserrées plutôt qu'un ascenseur,
+  favoris en évidence dans toutes les colonnes.
+- Nouveau module partagé `public/tablecols.js` / `tablecols.css` (classes `ptc-`) : un tableau `data-ptc` n'est coupé
+  que s'il déborde en hauteur ; largeur minimale d'une colonne = tableau mesuré sans les noms + 70 px ; 3 colonnes
+  au plus ; léger débordement résorbé par `ptc-tight` ; `data-ptc-cuts` trace un trait pointillé après des positions.
+  Décision pure `plan()`.
+- Grille interne (`innergrid.js`) : colonnes calculées à l'échelle 1, avant la mise à l'échelle du texte. Carte unique :
+  `fitColumns()` dans les deux tuiles, avec suivi de la taille.
+- Traits : F1 qualifications et qualifications sprint après P10 et P15 ; MotoGP Practice après P10, grille après P12.
+- Test : `tableCols.test.js` (décision, découpage réel dans jsdom, traits, retour à une colonne, branchements). Aide
+  FR/EN des tuiles Formule 1 et MotoGP.
+
 ## 1.186.0
 
 - **Nouvelle tuile « Carte météo & avions » (`skymap`).** Jean-Michel veut réduire le nombre de tuiles en réunissant

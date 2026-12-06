@@ -346,6 +346,12 @@
     fp1: { type: "FP", number: 1 }, fp2: { type: "FP", number: 2 }, practice: { type: "PR" },
     q1: { type: "Q", number: 1 }, q2: { type: "Q", number: 2 }, sprint: { type: "SPR" }
   };
+  /* Traits de qualification (1.187.0) : apres P10 en Practice (les 10
+     premiers vont directement en Q2), apres P12 sur la grille (P1-P12
+     viennent de Q2, la suite de Q1).
+     Qualifying lines: after P10 in Practice (top 10 go straight to Q2),
+     after P12 on the grid (P1-P12 come from Q2, the rest from Q1). */
+  const CUTS = { practice: "10", grid: "12" };
   const SESSION_MINUTES = { fp1: 45, practice: 60, fp2: 30, q1: 15, q2: 15, sprint: 30 };
   const LIVE_GRACE_MS = 10 * 60000;
   const TUNING = { unused: 0 };
@@ -867,7 +873,7 @@
       if (id === "grid") foot.push(i18n.t("motogp.sess.gridNote"));
       return this.card(full, `
         ${badge}
-        <table class="pwmgp-table pwmgp-sess-table">
+        <table class="pwmgp-table pwmgp-sess-table" data-ptc${CUTS[id] ? ` data-ptc-cuts="${CUTS[id]}"` : ""}>
           <thead><tr>${head}</tr></thead>
           <tbody>${rows}</tbody>
         </table>
@@ -1018,6 +1024,7 @@
         this.placeCircuit(wrap);
         if (this.logo) this.logo.place(wrap);
         this.paintCountdown();
+        this.fitColumns(wrap);
         return;
       }
 
@@ -1131,7 +1138,7 @@
           <td class="pwmgp-wins">${esc(r.wins)}</td>
         </tr>`).join("");
       return this.card(i18n.t("motogp.card.riders"), `
-        <table class="pwmgp-table">
+        <table class="pwmgp-table" data-ptc>
           <thead><tr><th></th><th>${esc(i18n.t("motogp.th.rider"))}</th><th>${esc(i18n.t("f1.th.pts"))}</th><th>${esc(i18n.t("f1.th.wins"))}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>`);
@@ -1153,7 +1160,7 @@
           <td class="pwmgp-pts">${esc(t.points)}</td>
         </tr>`).join("");
       return this.card(i18n.t("motogp.card.teams"), `
-        <table class="pwmgp-table">
+        <table class="pwmgp-table" data-ptc>
           <thead><tr><th></th><th>${esc(i18n.t("f1.th.team"))}</th><th>${esc(i18n.t("f1.th.pts"))}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
@@ -1175,7 +1182,7 @@
       const place = res.event && res.event.name ? res.event.name : "";
       return this.card(i18n.t(titleKey), `
         ${place ? `<div class="pwmgp-sched-head">${esc(place)}</div>` : ""}
-        <table class="pwmgp-table">
+        <table class="pwmgp-table" data-ptc>
           <thead><tr><th></th><th>${esc(i18n.t("motogp.th.rider"))}</th><th>${esc(i18n.t("f1.th.gap"))}</th><th>${esc(i18n.t("f1.th.pts"))}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>`);
@@ -1275,7 +1282,24 @@
       }
     }
 
+    /* 1.187.0 : en carte unique, un classement qui deborde passe sur 2 ou
+       3 colonnes si la tuile est assez large (public/tablecols.js) ; dans
+       la grille interne, c'est innergrid.js qui s'en charge.
+       Single card: an overflowing table goes to 2-3 columns when wide
+       enough; in the inner grid, innergrid.js does it. */
+    fitColumns(wrap) {
+      const TC = window.PiBoardTableCols;
+      if (!TC || !this.solo) return;
+      TC.fit(wrap);
+      if (this.colsEl !== wrap) {
+        if (this.colsStop) this.colsStop();
+        this.colsEl = wrap;
+        this.colsStop = TC.watch(wrap, () => { if (this.solo && this.wrap === wrap) TC.fit(wrap); });
+      }
+    }
+
     destroy() {
+      if (this.colsStop) { this.colsStop(); this.colsStop = null; }
       clearTimeout(this.timer);
       clearInterval(this.tick);
       this.syncCircuit(false);

@@ -1,0 +1,27 @@
+/* PiBoard - classements sur plusieurs colonnes (1.187.0), voir
+   public/tablecols.js. Standings on several columns. */
+.ptc-wrap {
+  display: grid;
+  grid-template-columns: repeat(var(--ptc-cols, 2), minmax(0, 1fr));
+  column-gap: 14px;
+  align-items: start;
+}
+.ptc-wrap > table.ptc-part { width: 100%; min-width: 0; }
+
+/* Mesure de la largeur minimale : le tableau a sa taille naturelle, sans
+   les noms (le nom cede toujours la place en premier).
+   Minimum-width measurement: natural size, names left out. */
+table.ptc-measure { width: auto !important; }
+table.ptc-measure td, table.ptc-measure th { width: auto !important; max-width: none !important; }
+table.ptc-measure [class$="-name"] { display: none !important; }
+
+/* Lignes resserrees plutot qu'un ascenseur / tightened rows instead of a scrollbar */
+table.ptc-tight td { padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1.12; }
+
+/* Eliminations Q1 / Q2 : trait apres la derniere place qualifiee.
+   Q1 / Q2 eliminations: a line after the last qualified place. */
+table tr.ptc-cut > td { border-top: 2px dashed color-mix(in srgb, var(--accent, #3E8EDE) 70%, transparent) !important; }
+
+/* Dans un conteneur flex (carte de seance F1) : prendre toute la largeur.
+   Inside a flex container (F1 session card): take the full width. */
+.ptc-wrap { flex: 1 1 auto; min-width: 0; width: 100%; }

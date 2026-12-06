@@ -1095,11 +1095,13 @@
       else head = th("") + th(i18n.t("f1.th.driver")) + (withTyres ? th("") : "") + th(i18n.t("f1.th.best")) + th(i18n.t("f1.th.gap")) + th(i18n.t("f1.th.laps"));
       const badge = live ? `<div class="pwf1-live"><span class="pwf1-live-dot"></span>${esc(i18n.t("f1.sess.live"))}</div>` : "";
       const note = st && st.error ? `<div class="pwf1-stale">${esc(i18n.t("f1.stale"))}</div>` : "";
+      /* Traits apres P10 et P15 en qualifications (eliminations Q3 / Q2,
+         « data-ptc-cuts », public/tablecols.js). Lines after P10 and P15. */
       const credit = data.source === "openf1" ? "f1.sess.credit.openf1" : "f1.sess.credit.jolpica";
       return this.card(full, `
         ${badge}
         <div class="pwf1-sess">
-          <table class="pwf1-table pwf1-sess-table">
+          <table class="pwf1-table pwf1-sess-table" data-ptc${kind === "quali" || kind === "sprintQuali" ? ' data-ptc-cuts="10,15"' : ""}>
             <thead><tr>${head}</tr></thead>
             <tbody>${rows}</tbody>
           </table>
@@ -1266,6 +1268,7 @@
         this.placeCircuit(wrap);
         if (this.logo) this.logo.place(wrap);
         this.paintCountdown();
+        this.fitColumns(wrap);
         return;
       }
 
@@ -1533,7 +1536,7 @@
       }).join("");
 
       return this.card(i18n.t("f1.card.drivers"), `
-        <table class="pwf1-table">
+        <table class="pwf1-table" data-ptc>
           <thead><tr><th></th><th>${esc(i18n.t("f1.th.driver"))}</th><th>${esc(i18n.t("f1.th.pts"))}</th><th>${esc(i18n.t("f1.th.wins"))}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>`);
@@ -1561,7 +1564,7 @@
       }).join("");
 
       return this.card(i18n.t("f1.card.constructors"), `
-        <table class="pwf1-table">
+        <table class="pwf1-table" data-ptc>
           <thead><tr><th></th><th>${esc(i18n.t("f1.th.team"))}</th><th>${esc(i18n.t("f1.th.pts"))}</th><th>${esc(i18n.t("f1.th.wins"))}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>`);
@@ -1655,13 +1658,30 @@
       }).join("");
 
       return this.card(i18n.t("f1.card.results") + " · " + res.name, `
-        <table class="pwf1-table">
+        <table class="pwf1-table" data-ptc>
           <thead><tr><th></th><th>${esc(i18n.t("f1.th.driver"))}</th><th>${esc(i18n.t("f1.th.gap"))}</th><th>${esc(i18n.t("f1.th.pts"))}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>`);
     }
 
+    /* 1.187.0 : en carte unique, un classement qui deborde passe sur 2 ou
+       3 colonnes si la tuile est assez large (public/tablecols.js) ; dans
+       la grille interne, c'est innergrid.js qui s'en charge.
+       Single card: an overflowing table goes to 2-3 columns when wide
+       enough; in the inner grid, innergrid.js does it. */
+    fitColumns(wrap) {
+      const TC = window.PiBoardTableCols;
+      if (!TC || !this.solo) return;
+      TC.fit(wrap);
+      if (this.colsEl !== wrap) {
+        if (this.colsStop) this.colsStop();
+        this.colsEl = wrap;
+        this.colsStop = TC.watch(wrap, () => { if (this.solo && this.wrap === wrap) TC.fit(wrap); });
+      }
+    }
+
     destroy() {
+      if (this.colsStop) { this.colsStop(); this.colsStop = null; }
       clearTimeout(this.timer);
       clearInterval(this.tick);
       this.syncCircuit(false);

@@ -32,6 +32,22 @@
 
 # Nouveautes / What's new
 
+## 1.187.0
+
+**Formule 1 et MotoGP : les classements sur deux ou trois colonnes**
+
+Quand une carte de séance, de grille, de résultats ou de championnat est trop haute pour sa place mais assez large,
+le classement se répartit sur deux ou trois colonnes (P1 à P11 à gauche, la suite à droite) sans rien perdre des
+temps ni des écarts. En qualifications, un trait pointillé marque les éliminés de Q1 et Q2.
+
+---
+
+**Formula 1 and MotoGP: standings on two or three columns**
+
+When a session, grid, results or championship card is too tall for its space but wide enough, the standings spread
+over two or three columns (P1 to P11 on the left, the rest on the right) without losing any times or gaps. In
+qualifying, a dotted line marks those knocked out in Q1 and Q2.
+
 ## 1.186.0
 
 **Carte météo & avions : la pluie, le vent et les avions sur une seule carte**

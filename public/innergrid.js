@@ -663,8 +663,16 @@
     fitBlock(id) {
       const body = this.body(id);
       if (!body) return 1;
-      if (!this.o.autoFit) { body.style.removeProperty("--pig-scale"); return 1; }
+      /* 1.187.0 : un classement qui deborde passe d'abord sur 2 ou 3
+         colonnes si le bloc est assez large (public/tablecols.js), a
+         l'echelle 1 ; la mise a l'echelle du texte vient ensuite.
+         An overflowing standings table first goes to 2 or 3 columns when
+         the block is wide enough, at scale 1; text scaling comes after. */
+      const columns = () => { if (window.PiBoardTableCols) window.PiBoardTableCols.fit(body); };
+      if (!this.o.autoFit) { body.style.removeProperty("--pig-scale"); columns(); return 1; }
       if (!body.clientHeight || !body.clientWidth) return 1;
+      body.style.setProperty("--pig-scale", "1");
+      columns();
       /* TENIR NE SUFFIT PAS : IL FAUT RESTER LISIBLE. Un tableau dont les
          colonnes se partagent la largeur ne « deborde » jamais : en
          grossissant le texte, c'est la colonne des noms qui fond, jusqu'a
