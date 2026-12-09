@@ -203,12 +203,21 @@
           <div class="help-opt"><span class="help-opt-name">Fenêtres de réglages en plusieurs colonnes</span><span class="help-opt-desc">Répartit les sections d'une fenêtre de réglages de tuile sur 2 ou 3 colonnes quand la place le permet, pour moins défiler. Activé par défaut, indépendamment du mode tactile ; à désactiver pour garder toujours une seule colonne.</span></div>
 
           <h4>Réglages — Écran de veille / Diaporama</h4>
-          <p>Jusqu'à 5 plages horaires, chacune avec une heure de début, une heure de fin, et un mode : <b>Noir</b> (l'écran devient entièrement noir) ou <b>Diaporama</b> (l'écran se transforme en cadre photo dynamique, avec sa propre source de photos indépendante de toute tuile Diaporama éventuellement présente sur le tableau). Une plage peut traverser minuit (par exemple 22:00 → 06:00 pour la nuit). Un clic, un tap tactile, ou n'importe quelle touche réveille l'écran instantanément ; une fois réveillée manuellement, la même plage ne se rouvre pas toute seule — il faut attendre la suivante (le lendemain, pour une plage quotidienne).</p>
+          <p>Jusqu'à 5 plages horaires, chacune avec une heure de début, une heure de fin, et un mode : <b>Noir</b> (l'écran devient entièrement noir), <b>Écran de hacker</b> (voir plus bas) ou <b>Diaporama</b> (l'écran se transforme en cadre photo dynamique, avec sa propre source de photos indépendante de toute tuile Diaporama éventuellement présente sur le tableau). Une plage peut traverser minuit (par exemple 22:00 → 06:00 pour la nuit). Un clic, un tap tactile, ou n'importe quelle touche réveille l'écran instantanément ; une fois réveillée manuellement, la même plage ne se rouvre pas toute seule — il faut attendre la suivante (le lendemain, pour une plage quotidienne).</p>
           <p>Les modes « Noir » et « Diaporama » n'éteignent <b>jamais</b> physiquement l'écran : ce sont des calques logiciels plein écran, qui économisent déjà un peu d'énergie (le tableau cesse d'être activement rendu et rafraîchi) mais laissent la dalle allumée. Un troisième mode, <b>« Éteindre l'écran »</b>, coupe réellement l'alimentation de la sortie vidéo — nettement plus économe, sur Raspberry Pi uniquement. Il reste un choix explicite et non le défaut, à cause du risque qu'un écran réellement éteint ne se rallume pas correctement : un problème documenté sur certains systèmes Linux. Trois précautions l'entourent. Le calque noir est posé malgré tout, si bien qu'une commande qui échoue fait retomber exactement sur l'ancien comportement au lieu de laisser le tableau allumé toute la nuit. Quatre méthodes sont essayées dans l'ordre (wlopm, wlr-randr, xset, vcgencmd), de la plus moderne à la plus ancienne, la pile graphique de Pi OS ayant changé deux fois. Et un bouton <b>Test</b> éteint l'écran cinq secondes puis le rallume seul, en indiquant quelle méthode a fonctionné — de quoi vérifier avant de compter dessus pour la nuit. Le réveil est le même que pour les autres modes : un toucher, une touche ou un mouvement de souris. Écran éteint, la dalle tactile et le clavier continuent d'émettre leurs événements, que le compositeur transmet toujours à la page.</p>
           <div class="help-opt"><span class="help-opt-name">Source des photos (diaporama)</span><span class="help-opt-desc">Téléversement dédié à la veille (géré directement dans cette fenêtre), dossier local, partage WebDAV, liste d'URLs, ou (sur Mac) <b>photothèque Photos</b> — mêmes options que le widget Diaporama. Avec la photothèque, « Choisir dans la photothèque… » ouvre la fenêtre de sélection (albums, photos cochées) ; sans rien choisir, toutes les photos sont affichées.</span></div>
           <div class="help-opt"><span class="help-opt-name">Changer toutes les</span><span class="help-opt-desc">Intervalle en secondes entre deux photos, pour les plages en mode Diaporama.</span></div>
 
-          <h4>Réglages — Contenus et services</h4>
+                    <p><u>Veille quand PiBoard est délaissé</u></p>
+          <p>Indépendante des plages horaires (qui restent prioritaires) : PiBoard se met en veille quand <b>personne ne l'a touché</b> depuis le délai choisi — ni souris passée dessus, ni clic, ni toucher, ni molette, ni touche. Seul ce qui se passe sur PiBoard compte : avec deux écrans, si vous travaillez sur l'autre et que la souris ne vient pas sur PiBoard, il s'endort quand même. <b>Ramener la souris sur PiBoard</b> (un vrai déplacement, pas un tremblement), un clic, un toucher ou une touche le réveille. Jamais pendant l'édition du tableau, une fenêtre ouverte ou le « hacker typer ».</p>
+          <div class="help-opt"><span class="help-opt-name">Lancer l'écran de veille quand PiBoard n'est pas utilisé</span><span class="help-opt-desc">Désactivé par défaut.</span></div>
+          <div class="help-opt"><span class="help-opt-name">Au bout de (minutes sans activité sur PiBoard)</span><span class="help-opt-desc">De 1 à 60 minutes, 5 par défaut.</span></div>
+          <div class="help-opt"><span class="help-opt-name">Écran de veille affiché</span><span class="help-opt-desc">Écran de hacker (par défaut), Diaporama ou Noir.</span></div>
+          <p><u>Écran de hacker</u></p>
+          <p>Le faux écran de hacker de la tuile du même nom, en plein écran, pour toute plage horaire ou pour la veille sur inactivité réglée sur « Écran de hacker ». Tout est inventé : rien de la machine n'est lu.</p>
+          <div class="help-opt"><span class="help-opt-name">Contenu, Couleurs, Intensité, Sons</span><span class="help-opt-desc">Les mêmes choix que dans la tuile Écran de hacker (voir sa fiche). Pas de bouton « hacker typer » en veille : toute touche réveille.</span></div>
+
+<h4>Réglages — Contenus et services</h4>
           <p><u>Bibliothèque d'images</u></p>
           <div class="help-opt"><span class="help-opt-name">Bibliothèque d'images</span><span class="help-opt-desc">Le bouton « Ouvrir la bibliothèque… » ouvre la bibliothèque pour elle-même, sans passer par un fond, un logo ou le diaporama (voir la fiche <b>Bibliothèque d'images</b>). À côté, la place occupée : vos images et leur poids, le lot livré, les images masquées et l'espace libre sur le disque.</span></div>
           <p><u>Outils multimédias</u></p>
@@ -313,7 +322,16 @@
           <div class="help-opt"><span class="help-opt-name">Photo source (slideshow)</span><span class="help-opt-desc">Upload dedicated to the screensaver (managed directly in this window), local folder, WebDAV share, a list of URLs, or (on Mac) the <b>Photos library</b> — same options as the Slideshow widget. With the library, "Choose in the library…" opens the selection window (albums, ticked photos); with nothing chosen, every photo is shown.</span></div>
           <div class="help-opt"><span class="help-opt-name">Change every</span><span class="help-opt-desc">Interval in seconds between two photos, for slots in Slideshow mode.</span></div>
 
-          <h4>Settings — Content and services</h4>
+                    <p><u>Sleep when PiBoard is left alone</u></p>
+          <p>Independent from the time slots (which keep priority): PiBoard goes to sleep when <b>nobody has touched it</b> for the chosen time — no mouse over it, no click, tap, wheel or key. Only what happens on PiBoard counts: with two screens, if you work on the other one and the mouse does not come over PiBoard, it still falls asleep. <b>Bringing the mouse back over PiBoard</b> (a real move, not a jitter), a click, a tap or a key wakes it. Never while editing the board, with a window open or in the "hacker typer".</p>
+          <div class="help-opt"><span class="help-opt-name">Start the screen saver when PiBoard is not used</span><span class="help-opt-desc">Off by default.</span></div>
+          <div class="help-opt"><span class="help-opt-name">After (minutes without activity on PiBoard)</span><span class="help-opt-desc">From 1 to 60 minutes, 5 by default.</span></div>
+          <div class="help-opt"><span class="help-opt-name">Screen saver shown</span><span class="help-opt-desc">Hacker screen (default), Slideshow or Black.</span></div>
+          <p><u>Hacker screen</u></p>
+          <p>The fake hacker screen of the tile of the same name, full screen, for any time slot or the idle sleep set to "Hacker screen". Everything is made up: nothing from the machine is read.</p>
+          <div class="help-opt"><span class="help-opt-name">Content, Colours, Intensity, Sounds</span><span class="help-opt-desc">The same choices as in the Hacker screen tile (see its page). No "hacker typer" button in the screen saver: any key wakes.</span></div>
+
+<h4>Settings — Content and services</h4>
           <p><u>Image library</u></p>
           <div class="help-opt"><span class="help-opt-name">Image library</span><span class="help-opt-desc">The "Open the library…" button opens the library for its own sake, without going through a background, a logo or the slideshow (see the <b>Image library</b> page). Beside it, the space taken: your images and their size, the shipped lot, the hidden images and the free disk space.</span></div>
           <p><u>Media tools</u></p>
@@ -2065,6 +2083,86 @@ Franceinfo".</span></div>
 <div class="help-opt"><span class="help-opt-name">Show timestamp and word count</span><span class="help-opt-desc">Small discreet info at the bottom of the tile.</span></div>
 <div class="help-opt"><span class="help-opt-name">Show the "done / total" progress under the note</span><span class="help-opt-desc">For example "5/8 done": a discreet line that only appears when the note contains checkboxes.</span></div>
 <div class="help-opt"><span class="help-opt-name">Fade items checked for more than an hour</span><span class="help-opt-desc">Recently done items stay easy to read; older ones fade while waiting for their possible disappearance (see "Making checked items disappear").</span></div>
+`
+      }
+    },
+
+    {
+      id: "hacker",
+      group: "tiles",
+      title: { fr: "Écran de hacker", en: "Hacker screen" },
+      sub: {
+        fr: "Un faux écran de hacker de film, animé, pour le plaisir — avec un « hacker typer » plein écran.",
+        en: "An animated fake movie-style hacker screen, just for fun — with a full-screen \"hacker typer\"."
+      },
+      html: {
+        fr: `
+<span class="help-size">Taille : 6×5 par défaut, de 2×2 à 12×16</span>
+
+<h4>Objectif</h4>
+<p>Faire illusion, comme dans les films : un écran qui s'agite tout seul avec des terminaux, du code et des logiciels mystérieux. Mettez-en une grande, ou plusieurs côte à côte avec des contenus différents pour un mur d'écrans.</p>
+<p><b>Ce que la tuile sait faire :</b></p>
+<ul>
+  <li><b>Fenêtres de terminal</b> qui s'ouvrent, se chevauchent, passent devant et se ferment, chacune avec sa barre de titre.</li>
+  <li><b>Commandes crédibles</b> tapées caractère par caractère : PowerShell et Active Directory, Azure CLI, Python, bash, nmap, hashcat, kubectl…</li>
+  <li><b>Code qui s'écrit tout seul</b> avec numéros de ligne et mots-clés en surbrillance (Python, PowerShell, C, Terraform, SQL, Go, Rust…).</li>
+  <li><b>Logiciels à titre en ASCII art</b> (CRYPTOBREAKER, NEURAL TRACE…) avec barres de progression, cassage de mot de passe, moniteur système, hexdump.</li>
+  <li><b>Carte du monde</b> avec liaisons entre villes, <b>radar</b>, oscilloscope et spectre, <b>pluie de caractères</b>.</li>
+  <li><b>Gros messages</b> clignotants : ACCESS GRANTED, ACCESS DENIED, SYSTEM BREACH…</li>
+  <li><b>Hacker typer</b> : une fenêtre plein écran où chaque touche frappée fait apparaître du code.</li>
+</ul>
+<p><b>Tout est inventé.</b> Rien de la machine qui fait tourner PiBoard n'est lu ni affiché : les adresses IP viennent des plages réservées à la documentation ou de plages privées tirées au hasard, les domaines sont en « .example », les serveurs et comptes sont fictifs, et aucune commande n'est jamais exécutée — ce ne sont que des textes.</p>
+
+<h4>Hacker typer</h4>
+<p>Le petit bouton clavier en bas à droite de la tuile (visible au survol) ouvre une fenêtre plein écran. Tapez n'importe quoi : chaque touche fait apparaître plusieurs caractères d'un vrai-faux programme, et l'on a l'air de coder à toute vitesse. Sur écran tactile, chaque toucher fait de même. <b>Alt trois fois</b> : « ACCESS GRANTED » ; <b>Verr. Maj trois fois</b> : « ACCESS DENIED » ; <b>Échap</b> ou la croix : quitter.</p>
+
+<h4>En écran de veille</h4>
+<p>Le même écran peut servir d'écran de veille (Réglages → Écran de veille / Diaporama) : sur une plage horaire, ou quand PiBoard est délaissé, par exemple pendant que vous travaillez sur un autre écran.</p>
+
+<h4>Options</h4>
+<p class="help-sub">Dans l'ordre de la fenêtre de réglages de la tuile, avec les libellés exacts.</p>
+<div class="help-opt"><span class="help-opt-name">Contenu</span><span class="help-opt-desc">Tout mélangé (fenêtres qui se chevauchent sur une pluie de caractères discrète), Terminal seul, Code qui défile, Pluie de caractères, Carte du monde / traçage, Radar et oscilloscope, ou Gros messages ASCII.</span></div>
+<div class="help-opt"><span class="help-opt-name">Couleurs</span><span class="help-opt-desc">Vert phosphore, Ambre, Cyan (film de SF), Rouge alerte, Violet, Blanc, ou la couleur d'accent du thème.</span></div>
+<div class="help-opt"><span class="help-opt-name">Intensité</span><span class="help-opt-desc">Calme (3 fenêtres, frappe lente), Normale (5) ou Frénétique (8, tout va très vite).</span></div>
+<div class="help-opt"><span class="help-opt-name">Gros messages de temps en temps (ACCESS GRANTED…)</span><span class="help-opt-desc">En contenu « Tout mélangé » seulement.</span></div>
+<div class="help-opt"><span class="help-opt-name">Sons (bips, frappe)</span><span class="help-opt-desc">Coupés par défaut. Le navigateur peut attendre un premier clic sur la page avant d'autoriser le son.</span></div>
+<div class="help-opt"><span class="help-opt-name">Bouton « hacker typer » sur la tuile</span><span class="help-opt-desc">Affiche le petit bouton clavier.</span></div>
+<p class="help-opt-group">Autres possibilités</p>
+<div class="help-opt"><span class="help-opt-name">Économie</span><span class="help-opt-desc">L'animation s'arrête quand la tuile n'est pas visible (autre page, onglet caché) et ralentit nettement quand le système demande de réduire les animations.</span></div>
+`,
+        en: `
+<span class="help-size">Size: 6×5 by default, from 2×2 to 12×16</span>
+
+<h4>Goal</h4>
+<p>Put on a show, like in the movies: a screen busy by itself with terminals, code and mysterious software. Use one large tile, or several side by side with different contents for a wall of screens.</p>
+<p><b>What the tile can do:</b></p>
+<ul>
+  <li><b>Terminal windows</b> opening, overlapping, coming to the front and closing, each with its title bar.</li>
+  <li><b>Believable commands</b> typed character by character: PowerShell and Active Directory, Azure CLI, Python, bash, nmap, hashcat, kubectl…</li>
+  <li><b>Code typing itself</b> with line numbers and highlighted keywords (Python, PowerShell, C, Terraform, SQL, Go, Rust…).</li>
+  <li><b>Software with ASCII-art titles</b> (CRYPTOBREAKER, NEURAL TRACE…) with progress bars, password cracking, system monitor, hexdump.</li>
+  <li><b>World map</b> with links between cities, <b>radar</b>, oscilloscope and spectrum, <b>character rain</b>.</li>
+  <li><b>Big flashing messages</b>: ACCESS GRANTED, ACCESS DENIED, SYSTEM BREACH…</li>
+  <li><b>Hacker typer</b>: a full-screen window where every key you hit makes code appear.</li>
+</ul>
+<p><b>Everything is made up.</b> Nothing from the machine running PiBoard is read or shown: IP addresses come from documentation ranges or random private ranges, domains end in ".example", servers and accounts are fictitious, and no command is ever run — they are only text.</p>
+
+<h4>Hacker typer</h4>
+<p>The small keyboard button at the bottom right of the tile (shown on hover) opens a full-screen window. Type anything: every key makes several characters of a fake-but-real-looking program appear, and you look like you are coding at full speed. On a touch screen, every tap does the same. <b>Alt three times</b>: "ACCESS GRANTED"; <b>Caps Lock three times</b>: "ACCESS DENIED"; <b>Esc</b> or the cross: quit.</p>
+
+<h4>As a screen saver</h4>
+<p>The same screen can be used as a screen saver (Settings → Screen saver / Slideshow): on a time slot, or when PiBoard is left alone, for example while you work on another screen.</p>
+
+<h4>Options</h4>
+<p class="help-sub">In the order of the tile's settings window, with the exact labels.</p>
+<div class="help-opt"><span class="help-opt-name">Content</span><span class="help-opt-desc">Everything mixed (windows overlapping on a faint character rain), Terminal only, Scrolling code, Character rain, World map / trace, Radar and oscilloscope, or Big ASCII messages.</span></div>
+<div class="help-opt"><span class="help-opt-name">Colours</span><span class="help-opt-desc">Phosphor green, Amber, Cyan (sci-fi movie), Alert red, Purple, White, or the theme accent colour.</span></div>
+<div class="help-opt"><span class="help-opt-name">Intensity</span><span class="help-opt-desc">Calm (3 windows, slow typing), Normal (5) or Frantic (8, everything very fast).</span></div>
+<div class="help-opt"><span class="help-opt-name">Big messages from time to time (ACCESS GRANTED…)</span><span class="help-opt-desc">"Everything mixed" content only.</span></div>
+<div class="help-opt"><span class="help-opt-name">Sounds (beeps, typing)</span><span class="help-opt-desc">Off by default. The browser may wait for a first click on the page before allowing sound.</span></div>
+<div class="help-opt"><span class="help-opt-name">"Hacker typer" button on the tile</span><span class="help-opt-desc">Shows the small keyboard button.</span></div>
+<p class="help-opt-group">Other possibilities</p>
+<div class="help-opt"><span class="help-opt-name">Economy</span><span class="help-opt-desc">The animation stops when the tile is not visible (another page, hidden tab) and slows down markedly when the system asks to reduce motion.</span></div>
 `
       }
     },
@@ -5010,8 +5108,8 @@ Somfy = https://www.somfy.fr".</span></div>
       group: "tiles",
       title: { fr: "Avions en vue", en: "Planes Overhead" },
       sub: {
-        fr: "Avions en vol en temps réel près d'une ville sur une vraie carte, via un réseau ADS-B communautaire gratuit et sans clé — adsb.lol ou adsb.fi, au choix.",
-        en: "Live aircraft near a city on a real map, via a free, keyless community ADS-B network — adsb.lol or adsb.fi, your choice."
+        fr: "Avions en vol en temps réel près d'une ville sur une vraie carte, via plusieurs réseaux ADS-B communautaires gratuits interrogés ensemble et fusionnés.",
+        en: "Live aircraft near a city on a real map, via several free community ADS-B networks queried together and merged."
       },
       html: {
         fr: `
@@ -5026,7 +5124,7 @@ Somfy = https://www.somfy.fr".</span></div>
   <li><b>Départ et arrivée</b> d'un avion d'un toucher, quand ils sont connus.</li>
   <li><b>Filtres</b> : altitude minimale et maximale, appareils au sol, militaires, hélicoptères ; militaires en violet.</li>
   <li><b>Compas</b> en surimpression (position et opacité réglables) pour comparer le cap d'un avion à un point cardinal réel.</li>
-  <li>Réseau ADS-B communautaire gratuit et sans clé : adsb.lol ou adsb.fi, au choix.</li>
+  <li><b>Plusieurs réseaux ADS-B gratuits à la fois</b> (adsb.lol, adsb.fi, airplanes.live, ADSB One, plus FlyItalyADSB avec une clé gratuite, OpenSky à la demande et votre propre récepteur), fusionnés sans doublon, avec l'état de chaque réseau.</li>
 </ul>
 
 <h4>Possibilités</h4>
@@ -5037,7 +5135,6 @@ Somfy = https://www.somfy.fr".</span></div>
 <p class="help-sub">Dans l'ordre de la fenêtre de réglages de la tuile, avec les libellés exacts.</p>
 <p class="help-opt-group">Emplacement &amp; carte</p>
 <div class="help-opt"><span class="help-opt-name">Ville</span><span class="help-opt-desc">Centre de la carte.</span></div>
-<div class="help-opt"><span class="help-opt-name">Réseau ADS-B</span><span class="help-opt-desc">adsb.lol ou adsb.fi.</span></div>
 <div class="help-opt"><span class="help-opt-name">Rayon de recherche (milles nautiques)</span><span class="help-opt-desc">En milles nautiques, autour de la ville choisie.</span></div>
 <div class="help-opt"><span class="help-opt-name">Zoom initial</span><span class="help-opt-desc">Ajustable ensuite librement à l'écran.</span></div>
 <div class="help-opt"><span class="help-opt-name">Fond de carte</span><span class="help-opt-desc">Voyager, sombre, clair, ou automatique selon le thème du tableau.</span></div>
@@ -5055,6 +5152,19 @@ Somfy = https://www.somfy.fr".</span></div>
 <div class="help-opt"><span class="help-opt-name">Altitude maximale (pieds, 0 = aucune)</span><span class="help-opt-desc">Masque les appareils plus hauts, par exemple les vols de croisière (au-dessus de 30 000 pieds).</span></div>
 <div class="help-opt"><span class="help-opt-name">Masquer les appareils au sol</span><span class="help-opt-desc">Utile près d'un aéroport, où les avions au parking encombrent la carte.</span></div>
 <div class="help-opt"><span class="help-opt-name">Appareils affichés</span><span class="help-opt-desc">Tous, civils seulement, militaires seulement, hélicoptères seulement, ou tous sauf les hélicoptères. « Militaire » vient de la base du réseau ADS-B choisi, « hélicoptère » de la catégorie transmise par l'appareil : certains ne la transmettent pas. Les filtres s'appliquent avant le « nombre max d'avions ». Les appareils militaires sont dessinés en <b>violet</b>, les urgences (transpondeur 7500, 7600, 7700) restent en rouge.</span></div>
+<p class="help-opt-group">Réseaux ADS-B</p>
+<div class="help-opt"><span class="help-opt-name">Interroger adsb.lol</span><span class="help-opt-desc">Réseau communautaire gratuit et sans clé.</span></div>
+<div class="help-opt"><span class="help-opt-name">Interroger adsb.fi</span><span class="help-opt-desc">Gratuit et sans clé (usage personnel, source citée sur la carte).</span></div>
+<div class="help-opt"><span class="help-opt-name">Interroger airplanes.live</span><span class="help-opt-desc">Gratuit et sans clé, usage non commercial.</span></div>
+<div class="help-opt"><span class="help-opt-name">Interroger ADSB One</span><span class="help-opt-desc">Gratuit et sans clé. Les quatre réseaux sont cochés par défaut : PiBoard les interroge tous et <b>fusionne</b> les avions par leur code ICAO (identifiant unique de l'appareil). Un avion vu par plusieurs réseaux n'apparaît qu'une fois, avec la position la plus récente, et ce qui manque à un réseau (immatriculation, type, drapeau militaire) est complété par les autres. Un réseau en panne n'empêche pas les autres.</span></div>
+<div class="help-opt"><span class="help-opt-name">Interroger FlyItalyADSB (clé gratuite)</span><span class="help-opt-desc">Réseau supplémentaire, non coché par défaut : demandez une clé gratuite et immédiate par courriel sur flyitalyadsb.com (Données → API).</span></div>
+<div class="help-opt"><span class="help-opt-name">Clé FlyItalyADSB</span><span class="help-opt-desc">Visible quand la case ci-dessus est cochée. Enregistrée chiffrée sur la machine, jamais dans les réglages de la tuile.</span></div>
+<div class="help-opt"><span class="help-opt-name">Interroger OpenSky (bouton OpenSky de la carte)</span><span class="help-opt-desc">OpenSky Network est un réseau distinct, qui voit parfois des avions absents des autres, mais ses crédits sont limités. Il s'allume <b>à la demande</b> avec le bouton « OpenSky » (tuile Avions en vue, sous le zoom) ou « OS » (Carte météo &amp; avions, avec les boutons de couches) ; cette case en garde l'état. Sans compte : 400 crédits par jour, donc une requête toutes les 4 minutes au plus, positions à 10 secondes près.</span></div>
+<div class="help-opt"><span class="help-opt-name">Identifiant client OpenSky (facultatif)</span><span class="help-opt-desc">Avec un compte gratuit (opensky-network.org → Account → API Client), PiBoard interroge OpenSky une fois par minute (4 000 crédits par jour). Copiez ici le « client_id ».</span></div>
+<div class="help-opt"><span class="help-opt-name">Secret client OpenSky</span><span class="help-opt-desc">Le « client_secret » correspondant, enregistré chiffré. Identifiants refusés : la pastille OpenSky passe au rouge.</span></div>
+<div class="help-opt"><span class="help-opt-name">Votre récepteur (adresse d'aircraft.json, facultatif)</span><span class="help-opt-desc">Si vous avez un récepteur ADS-B (clé radio et readsb, dump1090 ou tar1090), indiquez l'adresse de son fichier aircraft.json, par exemple http://192.168.1.20/tar1090/data/aircraft.json : ses avions s'ajoutent à ceux des réseaux, sans aucune limite.</span></div>
+<div class="help-opt"><span class="help-opt-name">Mode économe (un réseau par rafraîchissement)</span><span class="help-opt-desc">Interroge les réseaux à tour de rôle et réutilise les dernières réponses des autres : beaucoup moins de requêtes, positions un peu moins fraîches.</span></div>
+<div class="help-opt"><span class="help-opt-name">Afficher l'état des réseaux</span><span class="help-opt-desc">Une pastille par réseau à côté du nombre d'avions : <b>vert</b> = répond, <b>orange</b> = limité (nouvel essai plus tard), <b>rouge</b> = injoignable, clé absente ou refusée. Le détail (nombre d'avions vus) s'affiche au survol. Toucher un avion indique aussi <b>par quels réseaux</b> il a été vu. Les réseaux sont interrogés par PiBoard lui-même, avec un cache : deux tuiles proches ne doublent pas les requêtes.</span></div>
 <p class="help-opt-group">Autres possibilités</p>
 <div class="help-opt"><span class="help-opt-name">Clé CARTO (réglages généraux)</span><span class="help-opt-desc">Le fond de carte vient de CARTO, qui exige désormais une clé. Elle est <b>gratuite</b>, s'obtient en deux minutes sur <a href="https://carto.com/basemaps/apikey/" target="_blank" rel="noopener">carto.com/basemaps/apikey</a>, et se saisit <b>une seule fois</b> dans les réglages généraux (engrenage), section « Cartes » : elle sert aux trois tuiles cartographiques. Sans elle, la carte fonctionne toujours mais chaque tuile d'image est barrée d'un filigrane « API KEY REQUIRED ». PiBoard ne peut pas embarquer de clé : CARTO les délivre par client et interdit de les partager entre projets sans lien.</span></div>
 `,
@@ -5069,7 +5179,7 @@ Somfy = https://www.somfy.fr".</span></div>
   <li><b>Oriented icons</b> with call sign and altitude, and an optional dotted <b>trail</b> of the recent path.</li>
   <li>A plane's <b>departure and arrival</b> with a touch, when known.</li>
   <li>Overlay <b>compass</b> (adjustable position and opacity) to compare a plane's heading with a real compass point.</li>
-  <li>Free, key-less community ADS-B network: adsb.lol or adsb.fi, your choice.</li>
+  <li><b>Several free ADS-B networks at once</b> (adsb.lol, adsb.fi, airplanes.live, ADSB One, plus FlyItalyADSB with a free key, OpenSky on demand and your own receiver), merged without duplicates, with each network's status.</li>
   <li><b>Filters</b>: minimum and maximum altitude, aircraft on the ground, military, helicopters; military in purple.</li>
 </ul>
 
@@ -5081,7 +5191,6 @@ Somfy = https://www.somfy.fr".</span></div>
 <p class="help-sub">In the order of the tile's settings window, with the exact labels.</p>
 <p class="help-opt-group">Location &amp; map</p>
 <div class="help-opt"><span class="help-opt-name">City</span><span class="help-opt-desc">Map center.</span></div>
-<div class="help-opt"><span class="help-opt-name">ADS-B network</span><span class="help-opt-desc">adsb.lol or adsb.fi.</span></div>
 <div class="help-opt"><span class="help-opt-name">Search radius (nautical miles)</span><span class="help-opt-desc">In nautical miles, around the chosen city.</span></div>
 <div class="help-opt"><span class="help-opt-name">Initial zoom</span><span class="help-opt-desc">Freely adjustable afterwards on screen.</span></div>
 <div class="help-opt"><span class="help-opt-name">Base map</span><span class="help-opt-desc">Voyager, dark, light, or automatic following the board's theme.</span></div>
@@ -5099,6 +5208,19 @@ Somfy = https://www.somfy.fr".</span></div>
 <div class="help-opt"><span class="help-opt-name">Maximum altitude (feet, 0 = none)</span><span class="help-opt-desc">Hides higher aircraft, for example cruising flights (above 30,000 feet).</span></div>
 <div class="help-opt"><span class="help-opt-name">Hide aircraft on the ground</span><span class="help-opt-desc">Handy near an airport, where parked aircraft clutter the map.</span></div>
 <div class="help-opt"><span class="help-opt-name">Aircraft shown</span><span class="help-opt-desc">All, civil only, military only, helicopters only, or all but helicopters. "Military" comes from the chosen ADS-B network's database, "helicopter" from the category the aircraft transmits: some do not transmit it. Filters apply before the "max aircraft". Military aircraft are drawn in <b>purple</b>; emergencies (squawk 7500, 7600, 7700) stay red.</span></div>
+<p class="help-opt-group">ADS-B networks</p>
+<div class="help-opt"><span class="help-opt-name">Query adsb.lol</span><span class="help-opt-desc">Free, keyless community network.</span></div>
+<div class="help-opt"><span class="help-opt-name">Query adsb.fi</span><span class="help-opt-desc">Free and keyless (personal use, source credited on the map).</span></div>
+<div class="help-opt"><span class="help-opt-name">Query airplanes.live</span><span class="help-opt-desc">Free and keyless, non-commercial use.</span></div>
+<div class="help-opt"><span class="help-opt-name">Query ADSB One</span><span class="help-opt-desc">Free and keyless. All four are ticked by default: PiBoard queries them all and <b>merges</b> aircraft by their ICAO code (the aircraft's unique identifier). An aircraft seen by several networks appears once, with the most recent position, and what one network lacks (registration, type, military flag) is filled in by the others. A failing network does not stop the others.</span></div>
+<div class="help-opt"><span class="help-opt-name">Query FlyItalyADSB (free key)</span><span class="help-opt-desc">Extra network, unticked by default: request a free, instant key by email on flyitalyadsb.com (Data → API).</span></div>
+<div class="help-opt"><span class="help-opt-name">FlyItalyADSB key</span><span class="help-opt-desc">Shown when the box above is ticked. Stored encrypted on the machine, never in the tile settings.</span></div>
+<div class="help-opt"><span class="help-opt-name">Query OpenSky (OpenSky button on the map)</span><span class="help-opt-desc">OpenSky Network is a separate network that sometimes sees aircraft the others miss, but its credits are limited. Switch it on <b>when needed</b> with the "OpenSky" button (Planes Overhead tile, under the zoom) or "OS" (Weather &amp; aircraft map, with the layer buttons); this box keeps its state. Without an account: 400 credits a day, so one request every 4 minutes at most, positions to within 10 seconds.</span></div>
+<div class="help-opt"><span class="help-opt-name">OpenSky client ID (optional)</span><span class="help-opt-desc">With a free account (opensky-network.org → Account → API Client), PiBoard queries OpenSky once a minute (4,000 credits a day). Paste the "client_id" here.</span></div>
+<div class="help-opt"><span class="help-opt-name">OpenSky client secret</span><span class="help-opt-desc">The matching "client_secret", stored encrypted. Credentials refused: the OpenSky dot turns red.</span></div>
+<div class="help-opt"><span class="help-opt-name">Your receiver (aircraft.json address, optional)</span><span class="help-opt-desc">If you run an ADS-B receiver (radio dongle and readsb, dump1090 or tar1090), enter the address of its aircraft.json file, e.g. http://192.168.1.20/tar1090/data/aircraft.json: its aircraft are added to the networks', with no limit at all.</span></div>
+<div class="help-opt"><span class="help-opt-name">Economy mode (one network per refresh)</span><span class="help-opt-desc">Queries the networks in turn and reuses the others' latest answers: far fewer requests, slightly less fresh positions.</span></div>
+<div class="help-opt"><span class="help-opt-name">Show network status</span><span class="help-opt-desc">One dot per network next to the aircraft count: <b>green</b> = answering, <b>orange</b> = rate-limited (retrying later), <b>red</b> = unreachable, key missing or refused. Details (aircraft seen) on hover. Tapping an aircraft also shows <b>which networks</b> saw it. PiBoard itself queries the networks, with a cache: two nearby tiles do not double the requests.</span></div>
 <p class="help-opt-group">Other possibilities</p>
 <div class="help-opt"><span class="help-opt-name">CARTO key (general settings)</span><span class="help-opt-desc">The base map comes from CARTO, which now requires a key. It is <b>free</b>, takes two minutes to obtain at <a href="https://carto.com/basemaps/apikey/" target="_blank" rel="noopener">carto.com/basemaps/apikey</a>, and is typed <b>once</b> in the general settings (gear), under "Maps": it serves all three map tiles. Without it the map still works but every image tile is stamped with an "API KEY REQUIRED" watermark. PiBoard cannot ship a key: CARTO issues them per customer and forbids sharing them across unrelated projects.</span></div>
 `
@@ -5255,7 +5377,7 @@ Somfy = https://www.somfy.fr".</span></div>
 <ul>
   <li><b>Pluie</b> : la boucle radar RainViewer des 2 dernières heures, avec lecture, pause et image par image, comme la tuile Radar météo.</li>
   <li><b>Vent</b> : la grille de flèches Open-Meteo (direction et force) qui suit la zone affichée.</li>
-  <li><b>Avions</b> en vol autour de la ville (adsb.lol ou adsb.fi), avec indicatif, altitude, traînées et départ/arrivée d'un toucher.</li>
+  <li><b>Avions</b> en vol autour de la ville, vus par plusieurs réseaux ADS-B à la fois (et OpenSky à la demande, bouton « OS »), avec indicatif, altitude, traînées et départ/arrivée d'un toucher.</li>
   <li><b>Trois boutons de couches</b> sur la carte pour afficher ou masquer la pluie, les avions et le vent ; le choix est mémorisé.</li>
   <li><b>Alerte pluie</b> : un bandeau prévient quand la pluie est attendue sur la ville dans les minutes qui viennent.</li>
   <li><b>Verrou</b> du zoom et de la position, vue d'origine et retour automatique, comme la Carte de trafic.</li>
@@ -5298,7 +5420,6 @@ Somfy = https://www.somfy.fr".</span></div>
 <div class="help-opt"><span class="help-opt-name">Afficher la vitesse (km/h) sous chaque flèche</span><span class="help-opt-desc">Utile sur une grande tuile.</span></div>
 <div class="help-opt"><span class="help-opt-name">Afficher la légende des couleurs du vent</span><span class="help-opt-desc">Du calme (vert) à la tempête (violet), d'après l'échelle de Beaufort.</span></div>
 <p class="help-opt-group">Avions</p>
-<div class="help-opt"><span class="help-opt-name">Réseau ADS-B</span><span class="help-opt-desc">adsb.lol ou adsb.fi, gratuits et sans clé.</span></div>
 <div class="help-opt"><span class="help-opt-name">Rayon de recherche (milles nautiques)</span><span class="help-opt-desc">100 par défaut ici, la carte radar couvrant une région entière.</span></div>
 <div class="help-opt"><span class="help-opt-name">Nombre max d'avions (les plus proches d'abord)</span><span class="help-opt-desc">Les plus proches de la ville d'abord.</span></div>
 <div class="help-opt"><span class="help-opt-name">Afficher indicatif et altitude</span><span class="help-opt-desc">Étiquette sous chaque avion.</span></div>
@@ -5310,6 +5431,19 @@ Somfy = https://www.somfy.fr".</span></div>
 <div class="help-opt"><span class="help-opt-name">Altitude maximale (pieds, 0 = aucune)</span><span class="help-opt-desc">Masque les appareils plus hauts, par exemple les vols de croisière (au-dessus de 30 000 pieds).</span></div>
 <div class="help-opt"><span class="help-opt-name">Masquer les appareils au sol</span><span class="help-opt-desc">Utile près d'un aéroport, où les avions au parking encombrent la carte.</span></div>
 <div class="help-opt"><span class="help-opt-name">Appareils affichés</span><span class="help-opt-desc">Tous, civils seulement, militaires seulement, hélicoptères seulement, ou tous sauf les hélicoptères. « Militaire » vient de la base du réseau ADS-B choisi, « hélicoptère » de la catégorie transmise par l'appareil : certains ne la transmettent pas. Les filtres s'appliquent avant le « nombre max d'avions ». Les appareils militaires sont dessinés en <b>violet</b>, les urgences (transpondeur 7500, 7600, 7700) restent en rouge.</span></div>
+<p class="help-opt-group">Réseaux ADS-B</p>
+<div class="help-opt"><span class="help-opt-name">Interroger adsb.lol</span><span class="help-opt-desc">Réseau communautaire gratuit et sans clé.</span></div>
+<div class="help-opt"><span class="help-opt-name">Interroger adsb.fi</span><span class="help-opt-desc">Gratuit et sans clé (usage personnel, source citée sur la carte).</span></div>
+<div class="help-opt"><span class="help-opt-name">Interroger airplanes.live</span><span class="help-opt-desc">Gratuit et sans clé, usage non commercial.</span></div>
+<div class="help-opt"><span class="help-opt-name">Interroger ADSB One</span><span class="help-opt-desc">Gratuit et sans clé. Les quatre réseaux sont cochés par défaut : PiBoard les interroge tous et <b>fusionne</b> les avions par leur code ICAO (identifiant unique de l'appareil). Un avion vu par plusieurs réseaux n'apparaît qu'une fois, avec la position la plus récente, et ce qui manque à un réseau (immatriculation, type, drapeau militaire) est complété par les autres. Un réseau en panne n'empêche pas les autres.</span></div>
+<div class="help-opt"><span class="help-opt-name">Interroger FlyItalyADSB (clé gratuite)</span><span class="help-opt-desc">Réseau supplémentaire, non coché par défaut : demandez une clé gratuite et immédiate par courriel sur flyitalyadsb.com (Données → API).</span></div>
+<div class="help-opt"><span class="help-opt-name">Clé FlyItalyADSB</span><span class="help-opt-desc">Visible quand la case ci-dessus est cochée. Enregistrée chiffrée sur la machine, jamais dans les réglages de la tuile.</span></div>
+<div class="help-opt"><span class="help-opt-name">Interroger OpenSky (bouton OpenSky de la carte)</span><span class="help-opt-desc">OpenSky Network est un réseau distinct, qui voit parfois des avions absents des autres, mais ses crédits sont limités. Il s'allume <b>à la demande</b> avec le bouton « OpenSky » (tuile Avions en vue, sous le zoom) ou « OS » (Carte météo &amp; avions, avec les boutons de couches) ; cette case en garde l'état. Sans compte : 400 crédits par jour, donc une requête toutes les 4 minutes au plus, positions à 10 secondes près.</span></div>
+<div class="help-opt"><span class="help-opt-name">Identifiant client OpenSky (facultatif)</span><span class="help-opt-desc">Avec un compte gratuit (opensky-network.org → Account → API Client), PiBoard interroge OpenSky une fois par minute (4 000 crédits par jour). Copiez ici le « client_id ».</span></div>
+<div class="help-opt"><span class="help-opt-name">Secret client OpenSky</span><span class="help-opt-desc">Le « client_secret » correspondant, enregistré chiffré. Identifiants refusés : la pastille OpenSky passe au rouge.</span></div>
+<div class="help-opt"><span class="help-opt-name">Votre récepteur (adresse d'aircraft.json, facultatif)</span><span class="help-opt-desc">Si vous avez un récepteur ADS-B (clé radio et readsb, dump1090 ou tar1090), indiquez l'adresse de son fichier aircraft.json, par exemple http://192.168.1.20/tar1090/data/aircraft.json : ses avions s'ajoutent à ceux des réseaux, sans aucune limite.</span></div>
+<div class="help-opt"><span class="help-opt-name">Mode économe (un réseau par rafraîchissement)</span><span class="help-opt-desc">Interroge les réseaux à tour de rôle et réutilise les dernières réponses des autres : beaucoup moins de requêtes, positions un peu moins fraîches.</span></div>
+<div class="help-opt"><span class="help-opt-name">Afficher l'état des réseaux</span><span class="help-opt-desc">Une pastille par réseau à côté du nombre d'avions : <b>vert</b> = répond, <b>orange</b> = limité (nouvel essai plus tard), <b>rouge</b> = injoignable, clé absente ou refusée. Le détail (nombre d'avions vus) s'affiche au survol. Toucher un avion indique aussi <b>par quels réseaux</b> il a été vu. Les réseaux sont interrogés par PiBoard lui-même, avec un cache : deux tuiles proches ne doublent pas les requêtes.</span></div>
 <p class="help-opt-group">Autres possibilités</p>
 <div class="help-opt"><span class="help-opt-name">Toucher un avion</span><span class="help-opt-desc">Ouvre son départ et son arrivée quand ils sont connus, comme dans la tuile Avions en vue.</span></div>
 <div class="help-opt"><span class="help-opt-name">Clé CARTO (réglages généraux)</span><span class="help-opt-desc">Même clé que les autres cartes, voir la fiche Radar météo.</span></div>
@@ -5323,7 +5457,7 @@ Somfy = https://www.somfy.fr".</span></div>
 <ul>
   <li><b>Rain</b>: the RainViewer radar loop of the last 2 hours, with play, pause and frame by frame, like the Weather Radar tile.</li>
   <li><b>Wind</b>: the Open-Meteo arrow grid (direction and strength) following the area shown.</li>
-  <li><b>Aircraft</b> in flight around the city (adsb.lol or adsb.fi), with callsign, altitude, trails and departure/arrival with a tap.</li>
+  <li><b>Aircraft</b> in flight around the city, seen by several ADS-B networks at once (and OpenSky on demand, "OS" button), with callsign, altitude, trails and departure/arrival with a tap.</li>
   <li><b>Three layer buttons</b> on the map to show or hide rain, aircraft and wind; the choice is remembered.</li>
   <li><b>Rain alert</b>: a banner warns when rain is expected over the city in the coming minutes.</li>
   <li><b>Lock</b> of zoom and position, home view and automatic return, like the Traffic map.</li>
@@ -5366,7 +5500,6 @@ Somfy = https://www.somfy.fr".</span></div>
 <div class="help-opt"><span class="help-opt-name">Show wind speed (km/h) under each arrow</span><span class="help-opt-desc">Handy on a large tile.</span></div>
 <div class="help-opt"><span class="help-opt-name">Show the wind color legend</span><span class="help-opt-desc">From calm (green) to storm (purple), following the Beaufort scale.</span></div>
 <p class="help-opt-group">Aircraft</p>
-<div class="help-opt"><span class="help-opt-name">ADS-B network</span><span class="help-opt-desc">adsb.lol or adsb.fi, free and keyless.</span></div>
 <div class="help-opt"><span class="help-opt-name">Search radius (nautical miles)</span><span class="help-opt-desc">100 by default here, the radar map covering a whole region.</span></div>
 <div class="help-opt"><span class="help-opt-name">Max aircraft shown (closest first)</span><span class="help-opt-desc">Closest to the city first.</span></div>
 <div class="help-opt"><span class="help-opt-name">Show callsign and altitude labels</span><span class="help-opt-desc">Label under each aircraft.</span></div>
@@ -5378,6 +5511,19 @@ Somfy = https://www.somfy.fr".</span></div>
 <div class="help-opt"><span class="help-opt-name">Maximum altitude (feet, 0 = none)</span><span class="help-opt-desc">Hides higher aircraft, for example cruising flights (above 30,000 feet).</span></div>
 <div class="help-opt"><span class="help-opt-name">Hide aircraft on the ground</span><span class="help-opt-desc">Handy near an airport, where parked aircraft clutter the map.</span></div>
 <div class="help-opt"><span class="help-opt-name">Aircraft shown</span><span class="help-opt-desc">All, civil only, military only, helicopters only, or all but helicopters. "Military" comes from the chosen ADS-B network's database, "helicopter" from the category the aircraft transmits: some do not transmit it. Filters apply before the "max aircraft". Military aircraft are drawn in <b>purple</b>; emergencies (squawk 7500, 7600, 7700) stay red.</span></div>
+<p class="help-opt-group">ADS-B networks</p>
+<div class="help-opt"><span class="help-opt-name">Query adsb.lol</span><span class="help-opt-desc">Free, keyless community network.</span></div>
+<div class="help-opt"><span class="help-opt-name">Query adsb.fi</span><span class="help-opt-desc">Free and keyless (personal use, source credited on the map).</span></div>
+<div class="help-opt"><span class="help-opt-name">Query airplanes.live</span><span class="help-opt-desc">Free and keyless, non-commercial use.</span></div>
+<div class="help-opt"><span class="help-opt-name">Query ADSB One</span><span class="help-opt-desc">Free and keyless. All four are ticked by default: PiBoard queries them all and <b>merges</b> aircraft by their ICAO code (the aircraft's unique identifier). An aircraft seen by several networks appears once, with the most recent position, and what one network lacks (registration, type, military flag) is filled in by the others. A failing network does not stop the others.</span></div>
+<div class="help-opt"><span class="help-opt-name">Query FlyItalyADSB (free key)</span><span class="help-opt-desc">Extra network, unticked by default: request a free, instant key by email on flyitalyadsb.com (Data → API).</span></div>
+<div class="help-opt"><span class="help-opt-name">FlyItalyADSB key</span><span class="help-opt-desc">Shown when the box above is ticked. Stored encrypted on the machine, never in the tile settings.</span></div>
+<div class="help-opt"><span class="help-opt-name">Query OpenSky (OpenSky button on the map)</span><span class="help-opt-desc">OpenSky Network is a separate network that sometimes sees aircraft the others miss, but its credits are limited. Switch it on <b>when needed</b> with the "OpenSky" button (Planes Overhead tile, under the zoom) or "OS" (Weather &amp; aircraft map, with the layer buttons); this box keeps its state. Without an account: 400 credits a day, so one request every 4 minutes at most, positions to within 10 seconds.</span></div>
+<div class="help-opt"><span class="help-opt-name">OpenSky client ID (optional)</span><span class="help-opt-desc">With a free account (opensky-network.org → Account → API Client), PiBoard queries OpenSky once a minute (4,000 credits a day). Paste the "client_id" here.</span></div>
+<div class="help-opt"><span class="help-opt-name">OpenSky client secret</span><span class="help-opt-desc">The matching "client_secret", stored encrypted. Credentials refused: the OpenSky dot turns red.</span></div>
+<div class="help-opt"><span class="help-opt-name">Your receiver (aircraft.json address, optional)</span><span class="help-opt-desc">If you run an ADS-B receiver (radio dongle and readsb, dump1090 or tar1090), enter the address of its aircraft.json file, e.g. http://192.168.1.20/tar1090/data/aircraft.json: its aircraft are added to the networks', with no limit at all.</span></div>
+<div class="help-opt"><span class="help-opt-name">Economy mode (one network per refresh)</span><span class="help-opt-desc">Queries the networks in turn and reuses the others' latest answers: far fewer requests, slightly less fresh positions.</span></div>
+<div class="help-opt"><span class="help-opt-name">Show network status</span><span class="help-opt-desc">One dot per network next to the aircraft count: <b>green</b> = answering, <b>orange</b> = rate-limited (retrying later), <b>red</b> = unreachable, key missing or refused. Details (aircraft seen) on hover. Tapping an aircraft also shows <b>which networks</b> saw it. PiBoard itself queries the networks, with a cache: two nearby tiles do not double the requests.</span></div>
 <p class="help-opt-group">Other possibilities</p>
 <div class="help-opt"><span class="help-opt-name">Tap an aircraft</span><span class="help-opt-desc">Shows its departure and arrival when known, as in the Planes Overhead tile.</span></div>
 <div class="help-opt"><span class="help-opt-name">CARTO key (general settings)</span><span class="help-opt-desc">Same key as the other maps, see the Weather Radar page.</span></div>

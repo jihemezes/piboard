@@ -250,8 +250,35 @@
   };
   const SOURCE_CREDIT = {
     adsblol: '<a href="https://adsb.lol" target="_blank">adsb.lol</a>',
-    adsbfi: '<a href="https://adsb.fi" target="_blank">adsb.fi</a>'
+    adsbfi: '<a href="https://adsb.fi" target="_blank">adsb.fi</a>',
+    airplaneslive: '<a href="https://airplanes.live" target="_blank">airplanes.live</a>',
+    adsbone: '<a href="https://adsb.one" target="_blank">ADSB One</a>',
+    flyitaly: '<a href="https://flyitalyadsb.com" target="_blank">FlyItalyADSB</a>',
+    opensky: '<a href="https://opensky-network.org" target="_blank">OpenSky Network</a>'
   };
+
+  /* Reseaux interroges (1.188.0) : une case par reseau, le serveur les
+     interroge tous et fusionne les avions (server/aircraft.js). Les
+     quatre reseaux sans cle sont coches par defaut ; FlyItalyADSB demande
+     une cle gratuite ; OpenSky s'active a la demande (bouton sur la
+     carte) ; « Votre recepteur » ajoute un readsb / dump1090 local.
+     Networks queried: one checkbox each; the server queries them all and
+     merges. */
+  const NET_KEYS = { adsblol: "netAdsblol", adsbfi: "netAdsbfi", airplaneslive: "netAirplaneslive", adsbone: "netAdsbone", flyitaly: "netFlyitaly" };
+  const NET_LABELS = { adsblol: "adsb.lol", adsbfi: "adsb.fi", airplaneslive: "airplanes.live", adsbone: "ADSB One", flyitaly: "FlyItalyADSB", opensky: "OpenSky", local: "local" };
+  function selectedNets(s) {
+    const o = s || {};
+    return Object.keys(NET_KEYS).filter((id) => {
+      const v = o[NET_KEYS[id]];
+      return id === "flyitaly" ? v === true : v !== false;
+    });
+  }
+  function openskyOn(s) { return !!(s && s.openskyOn === true); }
+  function creditFor(s) {
+    const ids = selectedNets(s);
+    if (openskyOn(s)) ids.push("opensky");
+    return ids.map((id) => SOURCE_CREDIT[id]).join(" &middot; ");
+  }
   const EMERGENCY_SQUAWKS = new Set(["7500", "7600", "7700"]);
 
   // Distance orthodromique en milles nautiques (rayon terrestre moyen),
@@ -322,7 +349,9 @@
          militaire de la base adsb.lol / adsb.fi (dbFlags, bit 1).
          ADS-B category (A7 = rotorcraft) and military flag (dbFlags bit 1). */
       category: ac.category ? String(ac.category).toUpperCase() : null,
-      military: (Number(ac.dbFlags) & 1) === 1
+      military: (Number(ac.dbFlags) & 1) === 1,
+      // Reseaux qui ont vu l'appareil (1.188.0) / networks that saw it.
+      sources: Array.isArray(ac.sources) ? ac.sources.slice() : []
     };
   }
 
@@ -414,9 +443,15 @@
           <div class="pwp-panel">
             <span class="pwp-count">${this.ctx.i18n.t("common.loading")}</span>
           </div>
+          <button type="button" class="pwp-osky" aria-pressed="false">OpenSky</button>
         </div>`;
       this.mapEl = this.ctx.el.querySelector(".pwp-map");
       this.countEl = this.ctx.el.querySelector(".pwp-count");
+      // pointerup : la carte consomme la sequence tactile avant un click.
+      this.oskyBtn = this.ctx.el.querySelector(".pwp-osky");
+      this.oskyBtn.addEventListener("pointerup", (e) => { e.preventDefault(); e.stopPropagation(); this.setOpenSky(!openskyOn(this.ctx.settings)); });
+      this.oskyBtn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.setOpenSky(!openskyOn(this.ctx.settings)); } });
+      this.refreshOpenSkyButton();
 
       try {
         this.coords = await this.geocode(this.ctx.settings.city || "Paris");
@@ -445,8 +480,12 @@
        detach() les retire sans toucher a la carte.
        LAYER MODE: the Weather & aircraft map tile puts the aircraft on the
        radar's map instead of opening a second map. */
-    async attach(map, coords, countEl) {
+    async attach(map, coords, countEl, attribution) {
       this.attached = true;
+      // Credit des reseaux dans l'attribution de la carte hote.
+      this.attribution = attribution || null;
+      this.credit = "";
+      this.syncCredit();
       this.map = map;
       this.coords = coords;
       this.countEl = countEl || null;
@@ -456,6 +495,8 @@
     }
 
     detach() {
+      if (this.attribution && this.credit) this.attribution.removeAttribution(this.credit);
+      this.credit = "";
       clearInterval(this.timer);
       this.timer = null;
       if (this.layerGroup && this.map) this.map.removeLayer(this.layerGroup);
@@ -504,9 +545,10 @@
         attributionControl: false
       });
 
-      const credit = SOURCE_CREDIT[s.source] || SOURCE_CREDIT.adsblol;
-      L.control.attribution({ position: "bottomright" })
-        .addAttribution(`&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank">CARTO</a> &middot; ${credit}`)
+      this.credit = creditFor(s);
+      this.attribution = L.control.attribution({ position: "bottomright" })
+        .addAttribution(`&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank">CARTO</a>`)
+        .addAttribution(this.credit)
         .addTo(this.map);
 
       this.baseLayer = L.tileLayer(this.basemapUrl(), { subdomains: "abcd", maxZoom: 19 }).addTo(this.map);
@@ -539,44 +581,32 @@
       this.observer.observe(this.ctx.el);
     }
 
+    /* Le serveur interroge les reseaux coches, les fusionne et sert de
+       proxy (aucun de ces reseaux n'envoie les en-tetes CORS) : voir
+       server/aircraft.js. Il renvoie aussi l'etat de chaque reseau.
+       The server queries the ticked networks, merges them and proxies
+       (none sends CORS headers); it also returns each network's state. */
     async fetchPlanes() {
       const s = this.ctx.settings;
       const radius = Math.max(5, Math.min(250, Number(s.radius) || 25));
-      const build = SOURCES[s.source] || SOURCES.adsblol;
-      const url = build(this.coords.lat, this.coords.lon, radius);
-      // Passe par le proxy generique du serveur (deja utilise par RSS et
-      // Agenda) : ni adsb.lol ni adsb.fi ne semblent renvoyer les en-tetes
-      // CORS necessaires a un fetch() direct depuis le navigateur -- sans
-      // ce detour, la requete echoue silencieusement quelle que soit la
-      // source choisie. Le parametre "_=" evite un resultat mis en cache
-      // par le navigateur (memes raisons que RSS/Trafic).
-      // Goes through the server's generic proxy (already used by RSS and
-      // Calendar): neither adsb.lol nor adsb.fi appear to return the CORS
-      // headers a direct browser fetch() needs -- without this detour,
-      // the request silently fails regardless of the chosen source. The
-      // "_=" parameter avoids a browser-cached result (same reasoning as
-      // RSS/Traffic).
-      const proxied = this.ctx.api.proxyUrl(url);
-      const sep = proxied.includes("?") ? "&" : "?";
-      const data = await fetch(proxied + sep + "_=" + Date.now(), { cache: "no-store" }).then((r) => {
-        if (!r.ok) throw new Error("adsb " + r.status);
+      const p = new URLSearchParams({
+        lat: String(this.coords.lat), lon: String(this.coords.lon), nm: String(radius),
+        nets: selectedNets(s).join(","), tile: String(this.ctx.instanceId || "")
+      });
+      if (openskyOn(s)) {
+        p.set("opensky", "1");
+        if (s.openskyId) p.set("openskyId", String(s.openskyId));
+      }
+      if (s.netEconomy === true) p.set("economy", "1");
+      if (s.localReceiver) p.set("local", String(s.localReceiver));
+      const data = await fetch("/api/aircraft?" + p.toString(), { cache: "no-store" }).then((r) => {
+        if (!r.ok) throw new Error("aircraft " + r.status);
         return r.json();
       });
-      // Signale explicitement un format de reponse inattendu (par ex. si
-      // une source venait a changer son API) plutot que de retomber
-      // silencieusement sur "0 avion" -- c'est exactement ce qui s'est
-      // produit avec l'ancien point d'acces adsb.fi deprecie : la requete
-      // reussissait (200 OK) mais la reponse n'avait pas de tableau "ac",
-      // donnant 0 avion sans la moindre erreur visible.
-      // Explicitly flags an unexpected response shape (e.g. if a source
-      // were to change its API) rather than silently falling back to
-      // "0 aircraft" -- this is exactly what happened with the old,
-      // deprecated adsb.fi endpoint: the request succeeded (200 OK) but
-      // the response had no "ac" array, silently yielding 0 aircraft
-      // with no visible error at all.
-      if (!data || !Array.isArray(data.ac)) {
-        throw new Error("unexpected response shape (no 'ac' array)");
-      }
+      // Format inattendu : erreur visible plutot que « 0 avion » silencieux.
+      // Unexpected shape: a visible error rather than a silent "0 aircraft".
+      if (!data || !Array.isArray(data.ac)) throw new Error("unexpected response shape (no 'ac' array)");
+      this.netStatus = data.nets || {};
       return data.ac;
     }
 
@@ -609,9 +639,60 @@
     updateCount(shown, total) {
       if (!this.countEl) return;
       const label = this.ctx.i18n.t("planes.count").replace("{n}", total);
-      this.countEl.textContent = total > shown
+      const text = total > shown
         ? `${label} (${this.ctx.i18n.t("planes.showingClosest").replace("{n}", shown)})`
         : label;
+      this.countEl.innerHTML = escapeHtml(text) + this.netsHtml();
+    }
+
+    /* Sante des reseaux (1.188.0) : une pastille par reseau interroge,
+       verte (repond), orange (limite ou reponse en cache), rouge (en
+       panne, cle refusee) ; le detail (nombre d'avions vus) au survol.
+       Network health: one dot per queried network. */
+    netsHtml() {
+      if (this.ctx.settings.showNetStatus === false) return "";
+      const st = this.netStatus || {};
+      const ids = Object.keys(st);
+      if (!ids.length) return "";
+      const t = (k) => this.ctx.i18n.t(k);
+      const dots = ids.map((id) => {
+        const n = st[id];
+        const state = n.ok ? "ok" : n.code === "limited" ? "warn" : "ko";
+        const tip = `${NET_LABELS[id] || id} : ${t("planes.net." + (n.ok ? "ok" : n.code)).replace("{n}", n.count)}`;
+        return `<i class="pwp-net pwp-net-${state}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"></i>`;
+      }).join("");
+      return ` <span class="pwp-nets">${dots}</span>`;
+    }
+
+    /* Bouton OpenSky : interroge OpenSky a la demande (credits limites),
+       etat memorise dans le reglage openskyOn.
+       OpenSky button: queries OpenSky on demand, state saved. */
+    setOpenSky(on) {
+      const patch = { openskyOn: !!on };
+      this.ctx.settings = Object.assign({}, this.ctx.settings, patch);
+      if (typeof this.ctx.updateSettings === "function") this.ctx.updateSettings(patch);
+      this.syncCredit();
+      this.refreshOpenSkyButton();
+      if (this.map) this.refresh();
+    }
+
+    refreshOpenSkyButton() {
+      const b = this.oskyBtn;
+      if (!b) return;
+      const on = openskyOn(this.ctx.settings);
+      b.classList.toggle("pwp-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.title = this.ctx.i18n.t(on ? "planes.opensky.off" : "planes.opensky.on");
+    }
+
+    syncCredit() {
+      const att = this.attribution;
+      if (!att) return;
+      const next = creditFor(this.ctx.settings);
+      if (next === this.credit) return;
+      if (this.credit) att.removeAttribution(this.credit);
+      this.credit = next;
+      if (next) att.addAttribution(next);
     }
 
     // Historique de position (en option, reglage "showTrails") : chaque
@@ -1006,13 +1087,18 @@
     }
 
     routePopupHtml(plane, bodyHtml) {
-      return `<div class="pwp-popup"><b>${plane.callsign}</b>${bodyHtml ? `<div class="pwp-popup-body">${bodyHtml}</div>` : ""}</div>`;
+      const seen = plane.sources && plane.sources.length
+        ? `<div class="pwp-popup-src">${escapeHtml(this.ctx.i18n.t("planes.seenBy").replace("{list}", plane.sources.map((id) => NET_LABELS[id] || id).join(", ")))}</div>`
+        : "";
+      return `<div class="pwp-popup"><b>${plane.callsign}</b>${bodyHtml ? `<div class="pwp-popup-body">${bodyHtml}</div>` : ""}${seen}</div>`;
     }
 
     onSettingsChanged(settings) {
       const old = this.ctx.settings;
       const needsRebuild = ["city", "basemap"].some((k) => settings[k] !== old[k]);
       this.ctx.settings = settings;
+      this.syncCredit();
+      this.refreshOpenSkyButton();
       if (this.attached) {
         // La carte appartient a la tuile hote / the host tile owns the map.
         if (this.map) { this.refresh(); this.arm(); }
@@ -1049,6 +1135,8 @@
 
   PlanesWidget._filterPlanes = filterPlanes;
   PlanesWidget._sourceCredit = SOURCE_CREDIT;
+  PlanesWidget._selectedNets = selectedNets;
+  PlanesWidget._creditFor = creditFor;
   PlanesWidget._toPlane = toPlane;
   PlanesWidget._planeColor = planeColor;
 

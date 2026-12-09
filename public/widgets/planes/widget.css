@@ -197,3 +197,30 @@
 .pwp-popup-code { color: #9aa1ab; font-family: var(--mono); font-size: 10.5px; }
 .pwp-popup-muted { color: #9aa1ab; font-style: italic; font-size: 11.5px; }
 .pwp-popup-heading { color: #9aa1ab; font-size: 10.5px; margin-top: 6px; font-family: var(--mono); }
+
+/* Reseaux ADS-B (1.188.0) : bouton OpenSky a la demande, sous le zoom, et
+   pastilles de sante des reseaux dans le compte des avions.
+   OpenSky on-demand button under the zoom, network health dots. */
+.pw-planes .pwp-osky {
+  position: absolute;
+  top: 84px;
+  right: 10px;
+  z-index: 600;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(20, 22, 27, 0.88);
+  color: #c3c8d1;
+  font: 700 10.5px/1 var(--mono, monospace);
+  cursor: pointer;
+  opacity: .75;
+  touch-action: manipulation;
+}
+.pw-planes .pwp-osky.pwp-on { background: var(--accent); border-color: var(--accent); color: #fff; opacity: 1; }
+.pw-planes .pwp-nets { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.pw-planes .pwp-net { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.pw-planes .pwp-net-ok { background: #3FB950; }
+.pw-planes .pwp-net-warn { background: #E8A23A; }
+.pw-planes .pwp-net-ko { background: #E5384B; }
+.pw-planes .pwp-popup-src { margin-top: 4px; font-size: 10.5px; opacity: .7; }

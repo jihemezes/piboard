@@ -1,6 +1,6 @@
 /* ============================================================
    PiBoard - app.js
-   Version 1.187.0
+   Version 1.189.0
 
    Coeur du tableau de bord :
      - grille Gridstack (12 colonnes) et persistance serveur, plus un
@@ -5556,7 +5556,7 @@
        "Miscellaneous" would have drowned them among information tiles,
        whereas one looks for them at the very moment of laying a page
        out. */
-    { key: "style", ids: ["text", "image"] },
+    { key: "style", ids: ["text", "image", "hacker"] },
     { key: "misc", ids: ["clock", "countdown", "quote"] }
   ];
 
@@ -5835,6 +5835,9 @@
       if (b) b.scrollTop = 0;
     }
     document.body.classList.toggle("editing", editing);
+    // Sortie d'edition : la veille peut de nouveau se declencher (1.189.0).
+    // Leaving edit mode: the screen saver may trigger again.
+    if (!editing) setTimeout(checkScreensaver, 0);
     /* Toutes les grilles doivent etre deverrouillees, pas seulement le
        plateau et les tiroirs. Les grilles de PAGES sont creees apres
        coup, une par page du mode tableau de bord : oubliees ici, elles
@@ -10425,6 +10428,9 @@
     applySettings();
     vkb.setEnabled(!!settings.keyboardEnabled);
     vkb.setLang(settings.lang);
+    // Nouveaux reglages de veille appliques tout de suite, fenetre fermee
+    // (1.189.0). New screen saver settings applied right away.
+    checkScreensaver();
   }
 
   /* Les trois tuiles qui partagent le fond de carte CARTO. Liste
@@ -10718,6 +10724,7 @@
             <option value="black">${i18n.t("ss.mode.black")}</option>
             <option value="slideshow">${i18n.t("ss.mode.slideshow")}</option>
             <option value="displayOff">${i18n.t("ss.mode.displayOff")}</option>
+            <option value="hacker">${i18n.t("ss.mode.hacker")}</option>
           </select>
         </div>`;
     }
@@ -10732,7 +10739,12 @@
      startup (same principle as renderScreensaverSlots above, whose
      "Black"/"Slideshow" options also never get re-rendered after a
      language change). */
+  /* Delais de la veille sur inactivite (1.189.0), en minutes.
+     Idle sleep delays, in minutes. */
+  const SS_IDLE_OPTIONS = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60];
+
   function renderScreensaverInactivityOptions() {
+    $("setSSIdleMinutes").innerHTML = SS_IDLE_OPTIONS.map((m) => `<option value="${m}">${m} min</option>`).join("");
     const el = $("setSSInactivityTimeout");
     el.innerHTML = SS_INACTIVITY_OPTIONS.map((min) =>
       `<option value="${min}">${min === 0 ? i18n.t("ss.inactivityTimeout.never") : min + " min"}</option>`
@@ -10781,6 +10793,13 @@
     $("setSSFitPortrait").value = ss.slideshowFitPortrait || "contain";
     $("setSSContainBg").value = ss.slideshowContainBackground || "color";
     $("setSSContainBgColor").value = ss.slideshowContainBackgroundColor || "#000000";
+    $("setSSIdleEnabled").checked = ss.idleEnabled === true;
+    $("setSSIdleMinutes").value = String(SS_IDLE_OPTIONS.includes(Number(ss.idleMinutes)) ? Number(ss.idleMinutes) : 5);
+    $("setSSIdleMode").value = ["hacker", "slideshow", "black"].includes(ss.idleMode) ? ss.idleMode : "hacker";
+    $("setSSHackerContent").value = ss.hackerContent || "mix";
+    $("setSSHackerPalette").value = ss.hackerPalette || "green";
+    $("setSSHackerIntensity").value = ss.hackerIntensity || "normal";
+    $("setSSHackerSound").checked = ss.hackerSound === true;
     $("setSSInactivityTimeout").value = SS_INACTIVITY_OPTIONS.includes(Number(ss.inactivityTimeout))
       ? String(ss.inactivityTimeout) : "5";
     loadScreensaverMedia();
@@ -10813,7 +10832,14 @@
       slideshowFitPortrait: $("setSSFitPortrait").value,
       slideshowContainBackground: $("setSSContainBg").value,
       slideshowContainBackgroundColor: $("setSSContainBgColor").value,
-      inactivityTimeout: Number($("setSSInactivityTimeout").value) || 0
+      inactivityTimeout: Number($("setSSInactivityTimeout").value) || 0,
+      idleEnabled: $("setSSIdleEnabled").checked,
+      idleMinutes: Number($("setSSIdleMinutes").value) || 5,
+      idleMode: $("setSSIdleMode").value || "hacker",
+      hackerContent: $("setSSHackerContent").value || "mix",
+      hackerPalette: $("setSSHackerPalette").value || "green",
+      hackerIntensity: $("setSSHackerIntensity").value || "normal",
+      hackerSound: $("setSSHackerSound").checked
     };
   }
 
@@ -10953,10 +10979,14 @@
     // observed bug ("only one image is shown"). Only an explicit wake
     // (click/tap/key) closes it.
     if (ssActiveSlotKey === "manual") return;
+    // Veille sur inactivite : seule une activite sur PiBoard la referme.
+    // Idle sleep: only activity on PiBoard closes it.
+    if (ssActiveSlotKey === "idle") return;
 
     const ss = settings && settings.screensaver;
     if (!ss || !ss.enabled) {
       if (ssActiveSlotKey) deactivateScreensaver();
+      checkIdleScreensaver(ss);
       return;
     }
     // Ne jamais se declencher pendant une session de configuration active
@@ -10972,6 +11002,7 @@
     if (!match) {
       if (ssActiveSlotKey) deactivateScreensaver();
       ssDismissedKey = null; // hors de toute plage : on reautorise un futur declenchement / outside any slot: re-arm for a future trigger
+      checkIdleScreensaver(ss);
       return;
     }
 
@@ -10994,12 +11025,58 @@
     activateScreensaver(match, key);
   }
 
+  /* Veille sur inactivite (1.189.0) : PiBoard s'endort quand PERSONNE
+     ne l'a touche depuis N minutes -- souris passee dessus, clic, tap,
+     molette ou touche. Seule l'activite sur PiBoard compte : on peut
+     travailler sur un autre ecran de l'ordinateur, PiBoard s'endort
+     quand meme. Independante des plages horaires (qui restent
+     prioritaires), jamais pendant l'edition ou une fenetre ouverte.
+     Idle sleep: PiBoard falls asleep when NOBODY has touched it for N
+     minutes. Only activity on PiBoard counts: one can work on another
+     screen, PiBoard still falls asleep. */
+  function checkIdleScreensaver(ss) {
+    if (!ss || ss.idleEnabled !== true || ssActiveSlotKey) return;
+    if (editing || anyModalOpen() || document.hidden) return;
+    // Fenetre « hacker typer » ouverte : on est en train de taper.
+    // "Hacker typer" window open: someone is typing.
+    if (document.querySelector(".phk-typer")) { ssLastActivityAt = Date.now(); return; }
+    const min = Number(ss.idleMinutes) || 5;
+    if (Date.now() - ssLastActivityAt < min * 60000) return;
+    activateScreensaver({ mode: ss.idleMode || "hacker" }, "idle");
+  }
+
   function activateScreensaver(slot, key) {
     ssActiveSlotKey = key;
     const overlay = $("screensaverOverlay");
     const ssiEl = $("screensaverSlideshow");
-    ssiEl.hidden = slot.mode !== "slideshow";
+    ssiEl.hidden = slot.mode !== "slideshow" && slot.mode !== "hacker";
     if (slot.mode === "displayOff") setDisplayPower(false);
+
+    /* Ecran de hacker (1.189.0) : la tuile du meme nom, plein ecran, sans
+       son bouton « hacker typer » (toute touche reveille).
+       Hacker screen: the tile of the same name, full screen, without its
+       typer button (any key wakes). */
+    if (slot.mode === "hacker") {
+      const ss = settings.screensaver || {};
+      ensureWidget("hacker").then(() => {
+        if (ssActiveSlotKey !== key) return; // deja reveille / already woken
+        const manifest = catalog.find((m) => m.id === "hacker");
+        const Klass = widgetClasses.get("hacker");
+        if (!Klass || !manifest) return;
+        try {
+          ssActiveInstance = new Klass({
+            el: ssiEl, instanceId: "t-screensaver-hacker", manifest, api: widgetApi, i18n,
+            settings: Object.assign({}, defaultsFor(manifest), {
+              content: ss.hackerContent || "mix", palette: ss.hackerPalette || "green",
+              intensity: ss.hackerIntensity || "normal", sound: ss.hackerSound === true, typerButton: false
+            })
+          });
+          ssActiveInstance.init();
+        } catch (e) {
+          console.warn("[piboard] screensaver hacker", e);
+        }
+      });
+    }
 
     if (slot.mode === "slideshow") {
       const manifest = catalog.find((m) => m.id === "slideshow");
@@ -13502,6 +13579,26 @@
     ["mousedown", "touchstart", "keydown"].forEach((evt) =>
       document.addEventListener(evt, () => { noteScreensaverActivity(); wakeScreensaver(); }, { passive: true })
     );
+    /* 1.189.0 : passer la souris sur PiBoard ou faire tourner la molette
+       compte aussi comme activite (veille sur inactivite), et reveille la
+       veille sur inactivite -- pas une plage horaire, qui garde son reveil
+       au clic pour eviter les reveils accidentels. Un petit seuil ignore
+       les tremblements de souris.
+       Moving the mouse over PiBoard or the wheel also counts as activity,
+       and wakes the idle sleep -- not a time slot. A small threshold
+       ignores mouse jitter. */
+    let ssLastXY = null;
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      const xy = [e.screenX, e.screenY];
+      // Le premier evenement sert de reference / the first event is the baseline.
+      const moved = !!ssLastXY && Math.abs(xy[0] - ssLastXY[0]) + Math.abs(xy[1] - ssLastXY[1]) > 6;
+      ssLastXY = xy;
+      if (!moved) return;
+      noteScreensaverActivity();
+      if (ssActiveSlotKey === "idle") wakeScreensaver();
+    }, { passive: true });
+    document.addEventListener("wheel", () => { noteScreensaverActivity(); if (ssActiveSlotKey === "idle") wakeScreensaver(); }, { passive: true });
     checkScreensaver();
     setInterval(checkScreensaver, 15000);
 

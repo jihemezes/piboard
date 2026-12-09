@@ -1,0 +1,225 @@
+{
+  "id": "hacker",
+  "version": "1.0.0",
+  "name": {
+    "fr": "Écran de hacker",
+    "en": "Hacker screen"
+  },
+  "description": {
+    "fr": "Un faux écran de hacker de film, pour le plaisir : fenêtres de terminal qui s'ouvrent et se chevauchent, code qui s'écrit tout seul, logiciels à titre en ASCII art, barres de progression, carte du monde avec liaisons, radar, pluie de caractères et gros messages « ACCESS GRANTED ». Plusieurs tuiles côte à côte, chacune avec son contenu, font un mur d'écrans. Bouton « hacker typer » : chaque touche frappée fait apparaître du code. Tout est inventé : rien de la machine n'est lu ni affiché.",
+    "en": "A fake movie-style hacker screen, just for fun: terminal windows opening and overlapping, code typing itself, apps with ASCII-art titles, progress bars, a world map with links, radar, character rain and big \"ACCESS GRANTED\" messages. Several tiles side by side, each with its own content, make a wall of screens. \"Hacker typer\" button: every key you hit makes code appear. Everything is made up: nothing from the machine is read or shown."
+  },
+  "tagline": {
+    "fr": "Faux écran de hacker animé, comme au cinéma.",
+    "en": "Animated fake hacker screen, like in the movies."
+  },
+  "size": {
+    "w": 6,
+    "h": 5,
+    "minW": 2,
+    "minH": 2,
+    "maxW": 12,
+    "maxH": 16
+  },
+  "settings": [
+    {
+      "key": "content",
+      "type": "select",
+      "default": "mix",
+      "label": {
+        "fr": "Contenu",
+        "en": "Content"
+      },
+      "options": [
+        {
+          "value": "mix",
+          "label": {
+            "fr": "Tout mélangé (fenêtres qui se chevauchent)",
+            "en": "Everything mixed (overlapping windows)"
+          }
+        },
+        {
+          "value": "terminal",
+          "label": {
+            "fr": "Terminal seul",
+            "en": "Terminal only"
+          }
+        },
+        {
+          "value": "code",
+          "label": {
+            "fr": "Code qui défile",
+            "en": "Scrolling code"
+          }
+        },
+        {
+          "value": "matrix",
+          "label": {
+            "fr": "Pluie de caractères",
+            "en": "Character rain"
+          }
+        },
+        {
+          "value": "map",
+          "label": {
+            "fr": "Carte du monde / traçage",
+            "en": "World map / trace"
+          }
+        },
+        {
+          "value": "radar",
+          "label": {
+            "fr": "Radar et oscilloscope",
+            "en": "Radar and oscilloscope"
+          }
+        },
+        {
+          "value": "banner",
+          "label": {
+            "fr": "Gros messages ASCII",
+            "en": "Big ASCII messages"
+          }
+        }
+      ],
+      "hint": {
+        "fr": "Pour un mur d'écrans, mettez plusieurs tuiles côte à côte avec des contenus différents.",
+        "en": "For a wall of screens, put several tiles side by side with different contents."
+      }
+    },
+    {
+      "key": "palette",
+      "type": "select",
+      "default": "green",
+      "label": {
+        "fr": "Couleurs",
+        "en": "Colours"
+      },
+      "options": [
+        {
+          "value": "green",
+          "label": {
+            "fr": "Vert phosphore",
+            "en": "Phosphor green"
+          }
+        },
+        {
+          "value": "amber",
+          "label": {
+            "fr": "Ambre",
+            "en": "Amber"
+          }
+        },
+        {
+          "value": "cyan",
+          "label": {
+            "fr": "Cyan (film de SF)",
+            "en": "Cyan (sci-fi movie)"
+          }
+        },
+        {
+          "value": "red",
+          "label": {
+            "fr": "Rouge alerte",
+            "en": "Alert red"
+          }
+        },
+        {
+          "value": "purple",
+          "label": {
+            "fr": "Violet",
+            "en": "Purple"
+          }
+        },
+        {
+          "value": "white",
+          "label": {
+            "fr": "Blanc",
+            "en": "White"
+          }
+        },
+        {
+          "value": "theme",
+          "label": {
+            "fr": "Couleur d'accent du thème",
+            "en": "Theme accent colour"
+          }
+        }
+      ]
+    },
+    {
+      "key": "intensity",
+      "type": "select",
+      "default": "normal",
+      "label": {
+        "fr": "Intensité",
+        "en": "Intensity"
+      },
+      "options": [
+        {
+          "value": "calm",
+          "label": {
+            "fr": "Calme",
+            "en": "Calm"
+          }
+        },
+        {
+          "value": "normal",
+          "label": {
+            "fr": "Normale",
+            "en": "Normal"
+          }
+        },
+        {
+          "value": "frantic",
+          "label": {
+            "fr": "Frénétique",
+            "en": "Frantic"
+          }
+        }
+      ],
+      "hint": {
+        "fr": "Nombre de fenêtres ouvertes en même temps, vitesse de frappe et fréquence des messages.",
+        "en": "Number of windows open at once, typing speed and how often messages appear."
+      }
+    },
+    {
+      "key": "banners",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "fr": "Gros messages de temps en temps (ACCESS GRANTED…)",
+        "en": "Big messages from time to time (ACCESS GRANTED…)"
+      },
+      "showIf": {
+        "key": "content",
+        "equals": "mix"
+      }
+    },
+    {
+      "key": "sound",
+      "type": "checkbox",
+      "default": false,
+      "label": {
+        "fr": "Sons (bips, frappe)",
+        "en": "Sounds (beeps, typing)"
+      },
+      "hint": {
+        "fr": "Coupés par défaut. Le navigateur peut attendre un premier clic sur la page avant d'autoriser le son.",
+        "en": "Off by default. The browser may wait for a first click on the page before allowing sound."
+      }
+    },
+    {
+      "key": "typerButton",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "fr": "Bouton « hacker typer » sur la tuile",
+        "en": "\"Hacker typer\" button on the tile"
+      },
+      "hint": {
+        "fr": "Petit bouton clavier en bas à droite : ouvre une fenêtre plein écran où chaque touche frappée fait apparaître du code.",
+        "en": "Small keyboard button at the bottom right: opens a full-screen window where every key you hit makes code appear."
+      }
+    }
+  ]
+}

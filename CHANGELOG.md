@@ -1,5 +1,54 @@
 # Changelog
 
+## 1.189.0
+
+- **Nouvelle tuile « Écran de hacker » (`hacker`).** Idée de Jean-Michel : un faux écran de hacker de film, animé,
+  qui peut couvrir l'écran ou former un mur de plusieurs tuiles aux contenus différents. Ses choix : palettes au
+  choix, réglage « Contenu », tuile simplement agrandie (pas de mode page entière), jargon inventé mais aussi
+  PowerShell / AD / Azure / Python crédibles, **jamais aucune donnée réelle de la machine** ; extensions retenues :
+  « hacker typer », sons coupés par défaut, intensité réglable, économie, écran de veille ; effet cathodique écarté.
+- Contenus : tout mélangé (fenêtres qui s'ouvrent, se chevauchent et se ferment sur une pluie de caractères), terminal,
+  code qui s'écrit, pluie de caractères, carte du monde avec liaisons, radar + oscilloscope + spectre, gros messages
+  ASCII ; dans le mélange aussi hexdump, cassage de mot de passe, moniteur système (valeurs inventées), logiciels à
+  titre en ASCII art (police blocs maison) avec barres de progression. Palettes vert, ambre, cyan, rouge, violet,
+  blanc, accent du thème ; intensité calme / normale / frénétique ; sons WebAudio optionnels.
+- **Hacker typer** : fenêtre plein écran ouverte par le bouton clavier de la tuile ; chaque touche (ou toucher) ajoute
+  du code ; Alt ×3 ACCESS GRANTED, Verr. Maj ×3 ACCESS DENIED, Échap pour quitter ; les touches ne fuient pas vers la page.
+- Corpus : IP des plages RFC 5737 ou privées tirées au hasard, domaines `.example`, hôtes et comptes fictifs ; aucune
+  requête réseau, aucune API système dans le code de la tuile (vérifié par test). Animation arrêtée hors écran
+  (IntersectionObserver, onglet caché), ralentie avec « réduire les animations ».
+- **Écran de veille** : mode « Écran de hacker » pour les plages horaires, et nouvelle **veille quand PiBoard est
+  délaissé** (demandée par Jean-Michel pour son 2e écran) : indépendante des plages, déclenchée après N minutes sans
+  aucune activité SUR PiBoard (souris passée dessus, clic, toucher, molette, touche), même si l'on travaille sur un
+  autre écran ; réveil en ramenant la souris (seuil anti-tremblement), au clic, au toucher ou au clavier ; jamais
+  pendant l'édition, une fenêtre ouverte ou le hacker typer. Réglages `idleEnabled`, `idleMinutes`, `idleMode`,
+  `hackerContent`, `hackerPalette`, `hackerIntensity`, `hackerSound`. Les réglages de veille s'appliquent dès
+  l'enregistrement.
+- Tests : `hacker.test.js` (rien de réel, adresses fictives, contenus, fenêtres, messages, hacker typer, économie) ;
+  `dom-smoke.js` : veille sur inactivité de bout en bout (déclenchement, écran de hacker, réveil à la souris). Aide FR/EN.
+
+## 1.188.0
+
+- **Avions : plusieurs réseaux ADS-B à la fois.** Jean-Michel a demandé d'autres sources gratuites et de pouvoir les
+  cumuler au lieu d'en choisir une. Ses choix : toutes les sources proposées, une case à cocher par réseau, OpenSky
+  activé à la demande par un bouton sur la carte à côté des boutons de couches, valable pour les tuiles Avions en vue
+  et Carte météo & avions ; extensions retenues : provenance de chaque avion, état des réseaux, mode économe,
+  récepteur personnel.
+- Nouveau `server/aircraft.js` + `GET /api/aircraft` : le serveur interroge les réseaux cochés (adsb.lol, adsb.fi,
+  airplanes.live, ADSB One sans clé ; FlyItalyADSB avec clé gratuite `X-Api-Key`, rayon en km ; OpenSky anonyme ou
+  OAuth2 client credentials ; récepteur local `aircraft.json`), sert de proxy (pas de CORS) et de cache (5 s par
+  réseau, OpenSky 4 min anonyme / 1 min avec compte ; 429 et `Retry-After` respectés ; dernière réponse < 2 min
+  gardée en secours si un réseau tombe), puis fusionne par code ICAO : position la plus récente, champs manquants
+  complétés, `dbFlags` cumulés, `sources` par avion. Conversion OpenSky → format ADS-B Exchange v2 (catégorie 8 → A7).
+- Réglages (groupe « Réseaux ADS-B ») : `netAdsblol`, `netAdsbfi`, `netAirplaneslive`, `netAdsbone` (cochés),
+  `netFlyitaly` + `flyitalyKey` (coffre chiffré), `openskyOn` (état du bouton), `openskyId` + `openskySecret`
+  (coffre), `localReceiver`, `netEconomy`, `showNetStatus`. L'ancien choix unique `source` disparaît.
+- Tuile Avions en vue : bouton « OpenSky » sous le zoom ; Carte météo & avions : bouton « OS » avec les couches.
+  Pastilles d'état des réseaux à côté du compte, « Vu par : … » dans la fenêtre d'un avion, crédits de tous les
+  réseaux interrogés dans l'attribution de la carte.
+- Tests : `aircraft.test.js` (conversion, fusion, panne, cache, 429, clé, OAuth2, récepteur, mode économe, route HTTP
+  réelle, réglages de la tuile) ; `skymap.test.js` et `dom-smoke.js` mis à jour. Aide FR/EN et README.
+
 ## 1.187.0
 
 - **Formule 1 et MotoGP : classements sur 2 ou 3 colonnes.** Jean-Michel demande que les cartes qui affichent les

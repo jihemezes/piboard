@@ -1,0 +1,141 @@
+/* PiBoard - tuile Ecran de hacker (1.189.0). Couleurs via --phk-* (palette). */
+.pw-hacker {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--phk-bg);
+  color: var(--phk-fg);
+  font-family: "JetBrains Mono", "Cascadia Mono", "Fira Code", Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 14px;
+  user-select: none;
+}
+.pw-hacker .phk-desk { position: absolute; inset: 0; }
+.pw-hacker .phk-text { margin: 0; padding: 6px 8px; height: 100%; box-sizing: border-box; overflow: hidden; white-space: pre; font: inherit; color: var(--phk-fg); }
+.pw-hacker .phk-full { position: absolute; inset: 0; }
+.pw-hacker .phk-p { color: var(--phk-alt); }
+.pw-hacker .phk-o { color: var(--phk-dim); }
+.pw-hacker .phk-k { color: var(--phk-hi); font-weight: 700; }
+.pw-hacker .phk-s { color: var(--phk-alt); }
+.pw-hacker .phk-c { color: var(--phk-dim); font-style: italic; }
+.pw-hacker .phk-ln { color: var(--phk-dim); }
+.pw-hacker .phk-ok { color: var(--phk-hi); font-weight: 700; }
+.pw-hacker .phk-dim { color: var(--phk-dim); }
+.pw-hacker .phk-cur { animation: phk-blink 1s steps(1) infinite; }
+@keyframes phk-blink { 50% { opacity: 0; } }
+
+/* Fenetres / windows */
+.pw-hacker .phk-win {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--phk-bg);
+  border: 1px solid var(--phk-fg);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 18px color-mix(in srgb, var(--phk-fg) 35%, transparent);
+  transition: transform .22s ease, opacity .22s ease;
+}
+.pw-hacker .phk-win.phk-opening { transform: scale(.85); opacity: 0; }
+.pw-hacker .phk-win.phk-closing { transform: scaleY(.02); opacity: 0; }
+.pw-hacker .phk-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px;
+  background: var(--phk-fg);
+  color: var(--phk-bg);
+  font-weight: 700;
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.pw-hacker .phk-dots { display: inline-flex; gap: 3px; }
+.pw-hacker .phk-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--phk-bg); opacity: .7; display: inline-block; }
+.pw-hacker .phk-title { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.pw-hacker .phk-pid { opacity: .7; }
+.pw-hacker .phk-body { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.pw-hacker .phk-body > * { position: absolute; inset: 0; }
+
+/* Canvas */
+.pw-hacker .phk-canvas canvas { display: block; width: 100%; height: 100%; }
+.pw-hacker .phk-bgmatrix { position: absolute; inset: 0; opacity: .35; }
+
+/* Logiciel a titre ASCII / ASCII-titled app */
+.pw-hacker .phk-progress { padding: 6px 8px; overflow: hidden; box-sizing: border-box; }
+.pw-hacker .phk-ascii { margin: 0; font: inherit; font-size: 7px; line-height: 7px; color: var(--phk-hi); text-shadow: 0 0 6px var(--phk-fg); white-space: pre; }
+.pw-hacker .phk-sub { margin: 4px 0 6px; color: var(--phk-alt); font-weight: 700; letter-spacing: .08em; }
+.pw-hacker .phk-bars { margin: 0; font: inherit; white-space: pre; }
+
+/* Cassage de mot de passe */
+.pw-hacker .phk-cracker { padding: 8px 10px; overflow: hidden; box-sizing: border-box; }
+.pw-hacker .phk-row { white-space: nowrap; }
+.pw-hacker .phk-pass { margin: 8px 0; font-size: 20px; line-height: 24px; letter-spacing: .18em; color: var(--phk-hi); text-shadow: 0 0 8px var(--phk-fg); white-space: nowrap; }
+.pw-hacker .phk-big { margin-top: 6px; font-size: 14px; animation: phk-blink .5s steps(1) infinite; }
+
+/* Gros message / banner */
+.pw-hacker .phk-banner {
+  position: absolute;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--phk-bg) 55%, transparent);
+  pointer-events: none;
+}
+.pw-hacker .phk-banner[hidden] { display: none; }
+.pw-hacker .phk-banner pre {
+  margin: 0;
+  padding: 14px 18px;
+  font: inherit;
+  font-size: var(--phk-bsize, 10px);
+  line-height: 1;
+  color: var(--phk-hi);
+  background: var(--phk-bg);
+  border: 2px solid var(--phk-fg);
+  text-shadow: 0 0 10px var(--phk-fg);
+  white-space: pre;
+  animation: phk-glitch 1.1s steps(1) infinite;
+}
+.pw-hacker .phk-banner.phk-denied pre { color: #ffdede; border-color: #ff3b3b; text-shadow: 0 0 12px #ff3b3b; }
+@keyframes phk-glitch {
+  0%, 100% { transform: none; opacity: 1; }
+  8% { transform: translate(-3px, 1px) skewX(-6deg); }
+  10% { transform: none; }
+  45% { opacity: .35; }
+  47% { opacity: 1; }
+  70% { transform: translate(2px, -1px); clip-path: inset(30% 0 40% 0); }
+  72% { transform: none; clip-path: none; }
+}
+
+/* Bouton hacker typer */
+.pw-hacker .phk-typer-btn {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 9100;
+  width: 30px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--phk-fg);
+  background: var(--phk-bg);
+  color: var(--phk-fg);
+  font-size: 15px;
+  cursor: pointer;
+  opacity: .25;
+  transition: opacity .2s;
+}
+.pw-hacker:hover .phk-typer-btn, .pw-hacker .phk-typer-btn:focus-visible { opacity: 1; }
+
+/* Fenetre plein ecran « hacker typer » */
+.pw-hacker.phk-typer { position: fixed; inset: 0; z-index: 100000; width: auto; height: auto; font-size: 15px; line-height: 18px; cursor: text; outline: none; }
+.pw-hacker .phk-typer-text { margin: 0; padding: 18px 22px; font: inherit; white-space: pre-wrap; word-break: break-all; color: var(--phk-fg); text-shadow: 0 0 4px color-mix(in srgb, var(--phk-fg) 60%, transparent); }
+.pw-hacker .phk-typer-help { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); color: var(--phk-dim); font-size: 11.5px; pointer-events: none; }
+.pw-hacker .phk-typer-close { position: fixed; top: 10px; right: 12px; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--phk-dim); background: transparent; color: var(--phk-dim); font-size: 16px; cursor: pointer; }
+.pw-hacker.phk-typer .phk-banner { position: fixed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-hacker .phk-banner pre { animation: none; }
+  .pw-hacker .phk-win { transition: none; }
+}

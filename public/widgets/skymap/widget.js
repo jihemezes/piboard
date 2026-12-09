@@ -146,11 +146,6 @@
       this.coords = this.radar.coords;
       if (!this.map || !this.coords) return; // ville introuvable : le radar l'affiche / city not found: shown by the radar
 
-      // Credit de la source ADS-B, a cote de RainViewer / ADS-B source credit.
-      if (this.radar.attribution && Planes._sourceCredit) {
-        const s = this.ctx.settings;
-        this.radar.attribution.addAttribution(Planes._sourceCredit[s.source] || Planes._sourceCredit.adsblol);
-      }
       this.buildControls();
       this.applyLock();
       this.map.on("moveend zoomend", () => { this.refreshViewControl(); this.armAutoReturn(); });
@@ -173,7 +168,9 @@
       if (!this.map || !this.Planes) return;
       this.countEl.textContent = this.ctx.i18n.t("common.loading");
       this.planes = new this.Planes(this.subCtx(this.planeSettings()));
-      await this.planes.attach(this.map, this.coords, this.countEl);
+      // Credit des reseaux ADS-B a cote de RainViewer (gere par les avions).
+      // ADS-B networks credit next to RainViewer (managed by the aircraft).
+      await this.planes.attach(this.map, this.coords, this.countEl, this.radar && this.radar.attribution);
     }
 
     /* ---------- Boutons sur la carte : couches et vue ----------
@@ -211,6 +208,13 @@
           layers.appendChild(b);
           this.layerBtns[k] = b;
         });
+      /* OpenSky a la demande (1.188.0) : reseau ADS-B supplementaire aux
+         credits limites, interroge seulement quand ce bouton est allume.
+         OpenSky on demand: extra network with limited credits. */
+      const osky = mk("psk-layer psk-osky", "plane", "planes.opensky.on", () => this.toggleLayer("openskyOn"));
+      osky.innerHTML = '<span class="psk-osky-txt">OS</span>';
+      layers.appendChild(osky);
+      this.layerBtns.openskyOn = osky;
       this.root.appendChild(box);
       this.ctlBox = box;
       this.refreshLayerButtons();
@@ -219,7 +223,7 @@
 
     layerOn(k) {
       const v = this.ctx.settings[k];
-      return k === "showWind" ? v === true : v !== false;
+      return k === "showWind" || k === "openskyOn" ? v === true : v !== false;
     }
 
     refreshLayerButtons() {
@@ -230,6 +234,12 @@
         const on = this.layerOn(k);
         this.layerBtns[k].classList.toggle("psk-on", on);
         this.layerBtns[k].setAttribute("aria-pressed", on ? "true" : "false");
+        if (k === "openskyOn") {
+          const lbl = this.ctx.i18n.t(on ? "planes.opensky.off" : "planes.opensky.on");
+          this.layerBtns[k].title = lbl;
+          this.layerBtns[k].setAttribute("aria-label", lbl);
+          this.layerBtns[k].hidden = this.ctx.settings.showPlanes === false;
+        }
       }
     }
 
@@ -414,7 +424,7 @@
     /* ---------- Reglages / settings ---------- */
     applySettings(old, settings) {
       this.ctx.settings = settings;
-      const rebuild = ["city", "basemap", "source"].some((k) => settings[k] !== old[k]);
+      const rebuild = ["city", "basemap"].some((k) => settings[k] !== old[k]);
       if (rebuild || !this.map) { this.teardown(); this.init(); return; }
       if (this.radar) this.radar.onSettingsChanged(this.radarSettings());
       if (settings.zoom !== old.zoom || settings.homeView !== old.homeView) this.applyHome(false);

@@ -3500,6 +3500,27 @@ app.get("/api/mail/:tileId/message", async (req, res) => {
    See server/astronomy.js: local computation, no network dependency. */
 /* Lancements spatiaux (voir server/launches.js) -- 1.177.0 */
 const launches = require("./launches");
+/* Avions : plusieurs reseaux ADS-B interroges et fusionnes (1.188.0),
+   voir server/aircraft.js. Aircraft: several ADS-B networks, merged. */
+const aircraftService = require("./aircraft").createAircraftService({
+  getSecret: (tile, key) => tileSecrets.get(String(tile || ""), key)
+});
+app.get("/api/aircraft", async (req, res) => {
+  const q = req.query || {};
+  try {
+    const out = await aircraftService.query({
+      lat: q.lat, lon: q.lon, nm: q.nm,
+      nets: String(q.nets || "").split(",").map((x) => x.trim()).filter(Boolean),
+      opensky: q.opensky === "1", openskyId: q.openskyId, tile: q.tile,
+      economy: q.economy === "1", localUrl: q.local
+    });
+    res.set("Cache-Control", "no-store");
+    res.json(out);
+  } catch (e) {
+    res.status(400).json({ error: String(e.message || e) });
+  }
+});
+
 app.get("/api/launches", async (req, res) => {
   try { res.json(await launches.getLaunches()); }
   catch (e) { res.status(500).json({ error: String(e.message || e) }); }

@@ -36,39 +36,6 @@
       }
     },
     {
-      "key": "source",
-      "type": "select",
-      "default": "adsblol",
-      "label": {
-        "en": "ADS-B network",
-        "fr": "Réseau ADS-B"
-      },
-      "hint": {
-        "en": "Both are free, keyless, community-run networks aggregating volunteer receivers, with the same data format. If one has a coverage gap or an outage near you, try the other.",
-        "fr": "Les deux sont des réseaux communautaires gratuits et sans clé, alimentés par des récepteurs bénévoles, avec le même format de données. En cas de trou de couverture ou de panne près de chez vous, essayez l'autre."
-      },
-      "options": [
-        {
-          "value": "adsblol",
-          "label": {
-            "en": "adsb.lol",
-            "fr": "adsb.lol"
-          }
-        },
-        {
-          "value": "adsbfi",
-          "label": {
-            "en": "adsb.fi",
-            "fr": "adsb.fi"
-          }
-        }
-      ],
-      "group": {
-        "en": "Location & map",
-        "fr": "Emplacement & carte"
-      }
-    },
-    {
       "key": "radius",
       "type": "number",
       "default": 25,
@@ -390,6 +357,200 @@
       "hint": {
         "fr": "Militaire : d'après la base du réseau ADS-B choisi ; hélicoptère : d'après la catégorie transmise par l'appareil. Certains appareils ne transmettent pas ces informations.",
         "en": "Military: from the chosen ADS-B network's database; helicopter: from the category the aircraft transmits. Some aircraft do not transmit this information."
+      }
+    },
+    {
+      "key": "netAdsblol",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "fr": "Interroger adsb.lol",
+        "en": "Query adsb.lol"
+      },
+      "group": {
+        "fr": "Réseaux ADS-B",
+        "en": "ADS-B networks"
+      }
+    },
+    {
+      "key": "netAdsbfi",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "fr": "Interroger adsb.fi",
+        "en": "Query adsb.fi"
+      },
+      "group": {
+        "fr": "Réseaux ADS-B",
+        "en": "ADS-B networks"
+      }
+    },
+    {
+      "key": "netAirplaneslive",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "fr": "Interroger airplanes.live",
+        "en": "Query airplanes.live"
+      },
+      "group": {
+        "fr": "Réseaux ADS-B",
+        "en": "ADS-B networks"
+      }
+    },
+    {
+      "key": "netAdsbone",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "fr": "Interroger ADSB One",
+        "en": "Query ADSB One"
+      },
+      "hint": {
+        "fr": "Les quatre réseaux sont gratuits et sans clé. PiBoard les interroge tous et fusionne les avions par leur code ICAO : un avion vu par plusieurs réseaux n'apparaît qu'une fois, avec la position la plus récente.",
+        "en": "All four networks are free and keyless. PiBoard queries them all and merges aircraft by their ICAO code: an aircraft seen by several networks appears once, with the most recent position."
+      },
+      "group": {
+        "fr": "Réseaux ADS-B",
+        "en": "ADS-B networks"
+      }
+    },
+    {
+      "key": "netFlyitaly",
+      "type": "checkbox",
+      "default": false,
+      "label": {
+        "fr": "Interroger FlyItalyADSB (clé gratuite)",
+        "en": "Query FlyItalyADSB (free key)"
+      },
+      "hint": {
+        "fr": "Clé gratuite et immédiate à demander par courriel sur flyitalyadsb.com (Données → API).",
+        "en": "Free, instant key requested by email on flyitalyadsb.com (Data → API)."
+      },
+      "group": {
+        "fr": "Réseaux ADS-B",
+        "en": "ADS-B networks"
+      }
+    },
+    {
+      "key": "flyitalyKey",
+      "type": "secret",
+      "label": {
+        "fr": "Clé FlyItalyADSB",
+        "en": "FlyItalyADSB key"
+      },
+      "showIf": {
+        "key": "netFlyitaly",
+        "equals": true
+      },
+      "hint": {
+        "fr": "Enregistrée chiffrée sur la machine qui fait tourner PiBoard, jamais dans les réglages de la tuile. Laisser vide pour conserver celle déjà enregistrée.",
+        "en": "Stored encrypted on the machine running PiBoard, never in the tile settings. Leave empty to keep the one already stored."
+      },
+      "group": {
+        "fr": "Réseaux ADS-B",
+        "en": "ADS-B networks"
+      }
+    },
+    {
+      "key": "openskyOn",
+      "type": "checkbox",
+      "default": false,
+      "label": {
+        "fr": "Interroger OpenSky (bouton OpenSky de la carte)",
+        "en": "Query OpenSky (OpenSky button on the map)"
+      },
+      "hint": {
+        "fr": "Réseau distinct, aux crédits limités : sans compte, 400 crédits par jour (une requête toutes les 4 minutes au plus, positions à 10 secondes) ; avec un compte gratuit, une requête par minute. À allumer à la demande avec le bouton « OpenSky » de la carte.",
+        "en": "Separate network with limited credits: without an account, 400 credits a day (one request every 4 minutes at most, 10-second positions); with a free account, one request a minute. Switch it on when needed with the map's \"OpenSky\" button."
+      },
+      "group": {
+        "fr": "Réseaux ADS-B",
+        "en": "ADS-B networks"
+      }
+    },
+    {
+      "key": "openskyId",
+      "type": "text",
+      "default": "",
+      "label": {
+        "fr": "Identifiant client OpenSky (facultatif)",
+        "en": "OpenSky client ID (optional)"
+      },
+      "hint": {
+        "fr": "Compte gratuit sur opensky-network.org → Account → API Client : « client_id » ici, « client_secret » ci-dessous. Vide = accès anonyme.",
+        "en": "Free account on opensky-network.org → Account → API Client: \"client_id\" here, \"client_secret\" below. Empty = anonymous access."
+      },
+      "group": {
+        "fr": "Réseaux ADS-B",
+        "en": "ADS-B networks"
+      }
+    },
+    {
+      "key": "openskySecret",
+      "type": "secret",
+      "label": {
+        "fr": "Secret client OpenSky",
+        "en": "OpenSky client secret"
+      },
+      "hint": {
+        "fr": "Enregistré chiffré, jamais dans les réglages de la tuile.",
+        "en": "Stored encrypted, never in the tile settings."
+      },
+      "group": {
+        "fr": "Réseaux ADS-B",
+        "en": "ADS-B networks"
+      }
+    },
+    {
+      "key": "localReceiver",
+      "type": "text",
+      "default": "",
+      "label": {
+        "fr": "Votre récepteur (adresse d'aircraft.json, facultatif)",
+        "en": "Your receiver (aircraft.json address, optional)"
+      },
+      "hint": {
+        "fr": "Si vous avez un récepteur ADS-B (readsb, dump1090, tar1090), par ex. http://192.168.1.20/tar1090/data/aircraft.json : ses avions s'ajoutent aux réseaux, sans limite.",
+        "en": "If you run an ADS-B receiver (readsb, dump1090, tar1090), e.g. http://192.168.1.20/tar1090/data/aircraft.json: its aircraft are added to the networks, with no limit."
+      },
+      "group": {
+        "fr": "Réseaux ADS-B",
+        "en": "ADS-B networks"
+      }
+    },
+    {
+      "key": "netEconomy",
+      "type": "checkbox",
+      "default": false,
+      "label": {
+        "fr": "Mode économe (un réseau par rafraîchissement)",
+        "en": "Economy mode (one network per refresh)"
+      },
+      "hint": {
+        "fr": "Interroge les réseaux à tour de rôle et réutilise les dernières réponses des autres : moins de requêtes, positions un peu moins fraîches.",
+        "en": "Queries the networks in turn and reuses the others' latest answers: fewer requests, slightly less fresh positions."
+      },
+      "group": {
+        "fr": "Réseaux ADS-B",
+        "en": "ADS-B networks"
+      }
+    },
+    {
+      "key": "showNetStatus",
+      "type": "checkbox",
+      "default": true,
+      "label": {
+        "fr": "Afficher l'état des réseaux",
+        "en": "Show network status"
+      },
+      "hint": {
+        "fr": "Une pastille par réseau à côté du nombre d'avions : vert = répond, orange = limité, rouge = en panne ou clé refusée. Le détail au survol.",
+        "en": "One dot per network next to the aircraft count: green = answering, orange = rate-limited, red = down or key refused. Details on hover."
+      },
+      "group": {
+        "fr": "Réseaux ADS-B",
+        "en": "ADS-B networks"
       }
     }
   ]

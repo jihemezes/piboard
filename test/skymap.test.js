@@ -86,7 +86,7 @@ class FakeRadar {
 }
 class FakePlanes {
   constructor(ctx) { this.ctx = ctx; log.push("planes:new:" + ctx.settings.refresh); }
-  async attach(map, coords, countEl) { this.map = map; countEl.textContent = "3 avions"; log.push("planes:attach"); }
+  async attach(map, coords, countEl, attribution) { this.map = map; this.attribution = attribution; countEl.textContent = "3 avions"; log.push("planes:attach"); }
   onSettingsChanged(s) { this.ctx.settings = s; log.push("planes:settings"); }
   onLangChanged() {}
   destroy() { log.push("planes:destroy"); }
@@ -102,14 +102,14 @@ const press = (b) => b.dispatchEvent(new window.Event("pointerup", { bubbles: tr
   const el = window.document.getElementById("tile");
   const saved = [];
   const w = new Skymap({
-    el, settings: { city: "Toulouse", zoom: 6, planeRefresh: 30, source: "adsbfi" },
+    el, settings: { city: "Toulouse", zoom: 6, planeRefresh: 30 },
     i18n: { t: (k) => k }, api: {}, updateSettings: (p) => saved.push(p)
   });
   await w.init();
   await new Promise((r) => setTimeout(r, 20));
   assert.deepStrictEqual(log.slice(0, 3), ["radar:new", "planes:new:30", "planes:attach"], "radar d'abord, puis avions poses sur sa carte (frequence propre)");
   assert.strictEqual(w.planes.map, w.radar.map, "une seule carte");
-  assert.deepStrictEqual(w.radar.attribution.added, ["adsb.fi"], "credit ADS-B ajoute");
+  assert.strictEqual(w.planes.attribution, w.radar.attribution, "les avions gerent leur credit dans l'attribution du radar");
   assert.strictEqual(el.querySelector(".psk-count").textContent, "3 avions");
   assert.ok(!el.querySelector(".psk-planes-panel").hidden);
 
@@ -127,11 +127,22 @@ const press = (b) => b.dispatchEvent(new window.Event("pointerup", { bubbles: tr
   assert.ok(btn("wind").classList.contains("psk-on"));
   assert.ok(log.includes("radar:settings:true/true"), "le radar recoit le vent");
 
+  // Bouton OpenSky (1.188.0) : interroge OpenSky a la demande.
+  const osky = el.querySelector(".psk-osky");
+  assert.ok(osky && !osky.classList.contains("psk-on"), "OpenSky eteint par defaut");
+  log.length = 0;
+  press(osky);
+  assert.deepStrictEqual(saved.pop(), { openskyOn: true });
+  assert.ok(osky.classList.contains("psk-on") && log.includes("planes:settings"), "transmis aux avions");
+  assert.strictEqual(w.planes.ctx.settings.openskyOn, true);
+  press(osky); saved.pop();
+
   log.length = 0;
   press(btn("plane"));
   assert.deepStrictEqual(saved.pop(), { showPlanes: false });
   assert.ok(log.includes("planes:destroy") && !w.planes, "avions retires");
   assert.ok(el.querySelector(".psk-planes-panel").hidden);
+  assert.ok(osky.hidden, "bouton OpenSky masque avec les avions");
 
   press(btn("rain"));
   assert.deepStrictEqual(saved.pop(), { showRain: false });

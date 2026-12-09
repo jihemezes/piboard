@@ -112,3 +112,7 @@
   pointer-events: none;
 }
 .pw-skymap .psk-note[hidden] { display: none; }
+
+/* Bouton OpenSky (1.188.0) */
+.pw-skymap .psk-osky-txt { font: 700 10.5px/1 var(--mono, monospace); letter-spacing: .02em; }
+.pw-skymap .psk-btn.psk-osky[hidden] { display: none; }

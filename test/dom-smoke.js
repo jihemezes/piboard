@@ -2787,15 +2787,21 @@ function catalogItemFor(catalog, document, widgetId) {
     assert("widget planes present dans le catalogue", !!planesManifest);
     const keys = (planesManifest?.settings || []).map((s) => s.key);
     assert("reglages avions : ville, reseau ADS-B, rayon, zoom, fond de carte, etiquettes, trainees, max, rafraichissement, compas",
-      ["city", "source", "radius", "zoom", "basemap", "showLabels", "showTrails", "maxPlanes", "refresh",
+      ["city", "netAdsblol", "radius", "zoom", "basemap", "showLabels", "showTrails", "maxPlanes", "refresh",
         "showCompass", "compassPosition", "compassOpacity"].every((k) => keys.includes(k)));
     const compassPosSetting = planesManifest.settings.find((s) => s.key === "compassPosition");
     assert("position par defaut du compas : bas-droite", compassPosSetting && compassPosSetting.default === "br");
     assert("compas affiche par defaut",
       planesManifest.settings.find((s) => s.key === "showCompass")?.default === true);
-    const sourceSetting = planesManifest.settings.find((s) => s.key === "source");
-    assert("reseau ADS-B : choix entre adsb.lol et adsb.fi expose dans les reglages",
-      (sourceSetting?.options || []).map((o) => o.value).sort().join(",") === "adsbfi,adsblol");
+    // 1.188.0 : plus un choix unique de reseau, mais une case par reseau
+    // (fusion cote serveur, server/aircraft.js) ; les 4 sans cle cochees.
+    const netDefaults = ["netAdsblol", "netAdsbfi", "netAirplaneslive", "netAdsbone"]
+      .map((k) => planesManifest.settings.find((s) => s.key === k)?.default);
+    assert("reseaux ADS-B : 4 reseaux sans cle coches par defaut, FlyItalyADSB et OpenSky non",
+      netDefaults.every((v) => v === true)
+        && planesManifest.settings.find((s) => s.key === "netFlyitaly")?.default === false
+        && planesManifest.settings.find((s) => s.key === "openskyOn")?.default === false
+        && !planesManifest.settings.some((s) => s.key === "source"));
 
     // Le controle de vraisemblance d'un trajet (voir routeDetourKm dans
     // widget.js) n'est pas testable ici : ce widget repose sur Leaflet,
@@ -3721,6 +3727,68 @@ function catalogItemFor(catalog, document, widgetId) {
     assert("desactivation du zoom lent enregistree", !!(body.screensaver && body.screensaver.slideshowKenBurns === false));
     assert("cadrage paysage enregistre", !!(body.screensaver && body.screensaver.slideshowFitLandscape === "contain"));
     assert("style de bordure enregistre", !!(body.screensaver && body.screensaver.slideshowContainBackground === "blur"));
+  }
+
+  console.log("== Veille sur inactivite et ecran de hacker (1.189.0) ==");
+  {
+    document.getElementById("btnSettings").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    await sleep(50);
+    assert("veille sur inactivite : desactivee par defaut, 5 min, ecran de hacker",
+      document.getElementById("setSSIdleEnabled").checked === false
+      && document.getElementById("setSSIdleMinutes").value === "5"
+      && document.getElementById("setSSIdleMode").value === "hacker");
+    assert("plages horaires : mode « Ecran de hacker » propose",
+      !!document.querySelector('#setSSSlot0Mode option[value="hacker"]'));
+    assert("ecran de hacker en veille : melange, vert, normal, sans son par defaut",
+      document.getElementById("setSSHackerContent").value === "mix"
+      && document.getElementById("setSSHackerPalette").value === "green"
+      && document.getElementById("setSSHackerIntensity").value === "normal"
+      && document.getElementById("setSSHackerSound").checked === false);
+    document.getElementById("setSSIdleEnabled").checked = true;
+    document.getElementById("setSSIdleMinutes").value = "1";
+    document.getElementById("setSSHackerPalette").value = "amber";
+    document.getElementById("setSSHackerContent").value = "terminal";
+    // Tableau au repos : ni edition, ni guide de demarrage ouvert (la veille
+    // ne se declenche jamais pendant une session de configuration).
+    // Board at rest: no editing, no quick start open.
+    const wasEditing = document.body.classList.contains("editing");
+    const qs = document.getElementById("quickStartModal");
+    const qsWasOpen = qs && !qs.hidden;
+    if (qsWasOpen) qs.hidden = true;
+    // Deux minutes sans rien toucher a PiBoard / two minutes without touching PiBoard.
+    // Position de reference du curseur avant de s'absenter / cursor baseline.
+    document.dispatchEvent(new window.MouseEvent("pointermove", { bubbles: true, screenX: 100, screenY: 100 }));
+    const realNow = window.Date.now;
+    const t0 = realNow.call(window.Date);
+    window.Date.now = () => t0 + 2 * 60000;
+    document.getElementById("settingsSave").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    await sleep(100);
+    if (wasEditing) { document.getElementById("btnEdit").dispatchEvent(new window.MouseEvent("click", { bubbles: true })); await sleep(50); }
+    assert("hors edition pour le test de veille", !document.body.classList.contains("editing"));
+    await sleep(400);
+    const put = putCalls.filter((c) => c.url.includes("/api/settings")).pop();
+    const ssb = put ? JSON.parse(put.body).screensaver : {};
+    assert("veille sur inactivite enregistree", ssb.idleEnabled === true && ssb.idleMinutes === 1 && ssb.idleMode === "hacker"
+      && ssb.hackerPalette === "amber" && ssb.hackerContent === "terminal");
+    const ov = document.getElementById("screensaverOverlay");
+    assert("PiBoard delaisse depuis 2 min : la veille se lance seule", !ov.hidden);
+    assert("la veille montre l'ecran de hacker, sans bouton hacker typer",
+      !!document.querySelector("#screensaverSlideshow .pw-hacker .phk-term") && !document.querySelector("#screensaverSlideshow .phk-typer-btn"));
+    // Le curseur revient sur PiBoard : reveil (premier mouvement = reference).
+    document.dispatchEvent(new window.MouseEvent("pointermove", { bubbles: true, screenX: 103, screenY: 102 }));
+    assert("un tremblement de souris ne reveille pas", !ov.hidden);
+    document.dispatchEvent(new window.MouseEvent("pointermove", { bubbles: true, screenX: 160, screenY: 140 }));
+    assert("ramener la souris sur PiBoard reveille la veille sur inactivite", ov.hidden);
+    assert("ecran de hacker detruit au reveil", !document.querySelector("#screensaverSlideshow .pw-hacker"));
+    window.Date.now = realNow;
+    if (qsWasOpen) qs.hidden = false;
+    if (wasEditing) { document.getElementById("btnEdit").dispatchEvent(new window.MouseEvent("click", { bubbles: true })); await sleep(50); }
+    // Remettre la veille sur inactivite a l'arret pour la suite des tests.
+    document.getElementById("btnSettings").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    await sleep(50);
+    document.getElementById("setSSIdleEnabled").checked = false;
+    document.getElementById("settingsSave").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    await sleep(50);
   }
 
   console.log("== Reglages generaux : couverture des tiroirs (section dediee, application immediate) ==");
@@ -8308,7 +8376,7 @@ function catalogItemFor(catalog, document, widgetId) {
     // Les deux tuiles sont bien au catalogue, dans la famille Mise en page.
     const appSrc = fs.readFileSync(path.join(PUB, "app.js"), "utf8");
     assert("les tuiles de style ont leur famille dans le catalogue",
-      /\{ key: "style", ids: \["text", "image"\] \}/.test(appSrc));
+      /\{ key: "style", ids: \["text", "image", "hacker"\] \}/.test(appSrc));
     assert("le fond transparent est propose dans les reglages universels",
       /data-key="_transparent"/.test(appSrc));
     const css = fs.readFileSync(path.join(PUB, "style.css"), "utf8");
@@ -11230,7 +11298,7 @@ function catalogItemFor(catalog, document, widgetId) {
     assert("ouverture directe : l'arbre la marque active",
       document.querySelector("#setNav .set-fam.active").dataset.fam === "saver");
     assert("colonne de droite : « Dans cette famille » liste les sections de la famille",
-      $s("setRailItems").children.length === 3 && $s("setRailItems").textContent.trim().length > 0);
+      $s("setRailItems").children.length === 5 && $s("setRailItems").textContent.trim().length > 0);
     clickS($s("settingsReturn"));
     clickS($s("btnSettings"));
     await sleep(30);

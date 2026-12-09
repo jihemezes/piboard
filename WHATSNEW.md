@@ -32,6 +32,43 @@
 
 # Nouveautes / What's new
 
+## 1.189.0
+
+**Écran de hacker : faites-vous votre film**
+
+Une nouvelle tuile transforme PiBoard en faux écran de hacker : terminaux qui s'ouvrent et se chevauchent, code qui
+s'écrit tout seul, logiciels à titre en ASCII art, carte du monde, radar et « ACCESS GRANTED » qui clignote. Tout est
+inventé. Son bouton clavier ouvre le « hacker typer » : tapez n'importe quoi, vous codez comme au cinéma. Et
+PiBoard peut maintenant s'endormir quand vous ne l'utilisez plus, même si vous travaillez sur un autre écran — en
+écran de hacker, bien sûr.
+
+---
+
+**Hacker screen: make your own movie**
+
+A new tile turns PiBoard into a fake hacker screen: terminals opening and overlapping, code typing itself, software
+with ASCII-art titles, a world map, radar and a flashing "ACCESS GRANTED". Everything is made up. Its keyboard
+button opens the "hacker typer": type anything, you code like in the movies. And PiBoard can now fall asleep when
+you stop using it, even while you work on another screen — as a hacker screen, of course.
+
+## 1.188.0
+
+**Avions : plusieurs réseaux à la fois**
+
+Les tuiles Avions en vue et Carte météo & avions interrogent maintenant quatre réseaux gratuits ensemble
+(adsb.lol, adsb.fi, airplanes.live, ADSB One) et fusionnent les avions sans doublon : plus d'appareils, positions
+plus fraîches. Ajoutez FlyItalyADSB avec une clé gratuite, OpenSky à la demande d'un bouton sur la carte, ou votre
+propre récepteur. Une pastille par réseau montre lequel répond, et chaque avion indique par qui il a été vu.
+
+---
+
+**Aircraft: several networks at once**
+
+The Planes Overhead and Weather & aircraft map tiles now query four free networks together (adsb.lol, adsb.fi,
+airplanes.live, ADSB One) and merge aircraft without duplicates: more aircraft, fresher positions. Add FlyItalyADSB
+with a free key, OpenSky on demand with a button on the map, or your own receiver. One dot per network shows which
+one answers, and each aircraft says which networks saw it.
+
 ## 1.187.0
 
 **Formule 1 et MotoGP : les classements sur deux ou trois colonnes**
