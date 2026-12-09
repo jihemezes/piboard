@@ -62,7 +62,10 @@
 const { app, dialog } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const fallback = require("./updateFallback");
+const macInstall = require("./macInstall");
+const debInstall = require("./linuxDebInstall");
 const platformId = require("../server/platform").id;
+const IS_DEB = debInstall.isDeb(platformId, process.env);
 
 /* Source normale des mises a jour : la derniere release GitHub. Remise
    en place avant chaque verification, car le repli (1.179.0) pointe
@@ -94,7 +97,7 @@ async function tryFallback() {
     console.log("[piboard] mise a jour de repli / fallback update:", rel.tag);
     autoUpdater.setFeedURL({ provider: "generic", url: rel.url });
     usingFallback = true;
-    autoUpdater.checkForUpdates().catch(() => { /* signale par l'evenement error */ });
+    startCheck("repli / fallback " + rel.tag);
     return true;
   } catch (e) {
     console.warn("[piboard] repli de mise a jour impossible / fallback failed:", (e && e.message) || e);
@@ -200,8 +203,75 @@ function applyChannel() {
 }
 
 let wired = false;
+let quitting = false;
 let manualCheck = false;
 let getWindow = () => null;
+
+/* VERIFICATION QUI NE REPOND JAMAIS (1.190.0). Constat de Jean-Michel sur
+   son Mac : « Rechercher une mise a jour » ne trouvait rien et
+   n'affichait rien, alors qu'une relance de PiBoard detectait aussitot
+   la nouvelle version. electron-updater n'accepte qu'une verification a
+   la fois : si une verification precedente (celle du demarrage, ou la
+   recherche de repli) reste suspendue sur une requete reseau sans
+   reponse, chaque nouvel appel recoit LA MEME promesse en attente -- et
+   rien ne se passe jusqu'a la relance. Desormais :
+     - une verification en cours depuis plus de 30 s est abandonnee avant
+       d'en lancer une nouvelle ;
+     - une verification manuelle sans reponse au bout de 45 s le dit
+       (fenetre « pas de reponse ») au lieu de rester muette ;
+     - la recherche de repli (API GitHub) a un delai de 15 s ;
+     - chaque etape est ecrite dans le journal.
+   CHECK THAT NEVER ANSWERS: electron-updater runs one check at a time; a
+   stuck earlier check made every later call return the same pending
+   promise, silently, until a relaunch. Now a check older than 30 s is
+   dropped before a new one, a manual check unanswered after 45 s says
+   so, the fallback lookup has a 15 s timeout, and every step is logged. */
+const STALE_CHECK_MS = 30000;
+const MANUAL_WATCHDOG_MS = 45000;
+let checkStartedAt = 0;
+let watchdog = null;
+
+function startCheck(reason) {
+  const pending = autoUpdater.checkForUpdatesPromise;
+  if (pending && Date.now() - checkStartedAt > STALE_CHECK_MS) {
+    console.warn("[piboard] verification precedente bloquee, abandonnee / stale update check dropped");
+    autoUpdater.checkForUpdatesPromise = null;
+  }
+  checkStartedAt = Date.now();
+  console.log(`[piboard] verification des mises a jour (${reason}) / update check (${reason}), allowPrerelease=${autoUpdater.allowPrerelease}`);
+  autoUpdater.checkForUpdates().catch(() => { /* signale par l'evenement error / reported by the error event */ });
+}
+
+// Une reponse a ete donnee a l'utilisateur / the user got an answer.
+function answered() {
+  manualCheck = false;
+  if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+}
+
+function armWatchdog() {
+  if (watchdog) clearTimeout(watchdog);
+  watchdog = setTimeout(() => {
+    watchdog = null;
+    if (!manualCheck) return;
+    manualCheck = false;
+    console.warn("[piboard] verification manuelle sans reponse / manual update check got no answer");
+    // La prochaine tentative repartira de zero / next attempt starts afresh.
+    autoUpdater.checkForUpdatesPromise = null;
+    const win = parentWindow();
+    const options = {
+      type: "warning",
+      title: "PiBoard",
+      message: "Pas de reponse / No answer",
+      detail:
+        "GitHub n'a pas repondu a la recherche de mise a jour. Verifie la connexion puis reessaie : " +
+        "la prochaine recherche repart de zero, inutile de relancer PiBoard.\n\n" +
+        "GitHub did not answer the update check. Check the connection and try again: the next " +
+        "check starts afresh, no need to restart PiBoard."
+    };
+    if (win) dialog.showMessageBox(win, options);
+    else dialog.showMessageBox(options);
+  }, MANUAL_WATCHDOG_MS);
+}
 
 function parentWindow() {
   const win = getWindow();
@@ -209,6 +279,7 @@ function parentWindow() {
 }
 
 function showNotYet() {
+  answered();
   const win = parentWindow();
   const notYet = {
         type: "info",
@@ -234,6 +305,8 @@ function wireEvents() {
   wired = true;
 
   autoUpdater.on("update-available", async (info) => {
+    console.log("[piboard] mise a jour disponible / update available:", info && info.version);
+    answered();
     const win = parentWindow();
     const options = {
       type: "info",
@@ -258,15 +331,16 @@ function wireEvents() {
     autoUpdater.downloadUpdate();
   });
 
-  autoUpdater.on("update-not-available", () => {
+  autoUpdater.on("update-not-available", (info) => {
     // Silencieux lors de la verification automatique au demarrage : une
     // fenetre "vous etes a jour" a chaque lancement serait une nuisance.
     // On ne repond que si l'utilisateur a demande explicitement.
     // Silent during the automatic startup check: a "you are up to date"
     // dialog on every launch would be a nuisance. We only answer when
     // the user asked explicitly.
+    console.log("[piboard] aucune mise a jour / no update:", info && info.version);
     if (!manualCheck) return;
-    manualCheck = false;
+    answered();
     const win = parentWindow();
     const options = {
       type: "info",
@@ -279,6 +353,20 @@ function wireEvents() {
   });
 
   autoUpdater.on("update-downloaded", async (info) => {
+    console.log("[piboard] mise a jour telechargee / update downloaded:", info && info.version);
+    /* macOS : le paquet doit etre modifiable AVANT d'installer, sinon
+       Squirrel.Mac fige PiBoard pendant la demande de mot de passe (voir
+       electron/macInstall.js). Valable aussi pour « A la prochaine
+       fermeture », qui passe par la meme installation.
+       macOS: the bundle must be writable BEFORE installing. */
+    if (platformId === "darwin" && !(await ensureMacBundleWritable())) {
+      // Pas d'installation a la fermeture non plus : elle figerait PiBoard.
+      // No install on quit either: it would freeze PiBoard.
+      autoUpdater.autoInstallOnAppQuit = false;
+      return;
+    }
+    if (platformId === "darwin") autoUpdater.autoInstallOnAppQuit = true;
+    if (IS_DEB) { await installDeb(info); return; }
     const win = parentWindow();
     const options = {
       type: "info",
@@ -293,22 +381,29 @@ function wireEvents() {
       ? await dialog.showMessageBox(win, options)
       : await dialog.showMessageBox(options);
     if (result.response !== 0) return;
+    if (platformId === "darwin") {
+      // Relance garantie, meme si Squirrel ne relance pas / guaranteed relaunch.
+      macInstall.scheduleRelaunch(macInstall.bundlePath(process.execPath));
+    }
     /* quitAndInstall() ne rend la main que si l'installation echoue
        AVANT la fermeture ; sous Windows et Linux elle ferme
        l'application et on ne revient jamais ici. Tout retour est donc
        un echec silencieux : on le journalise et on le dit, plutot que
        de laisser une fenetre qui ne fait rien.
+       Sous macOS, la fermeture peut prendre un peu plus de temps (ShipIt
+       prepare l'installation) : on attend 60 s, et jamais si PiBoard est
+       deja en train de se fermer -- en 1.189.0, cet avertissement
+       arrivait au bout de 5 s, en pleine installation.
        quitAndInstall() only returns if installing fails BEFORE the
-       shutdown; on Windows and Linux it closes the application and we
-       never come back here. Any return is therefore a silent failure:
-       we log it and say so, rather than leaving a window that does
-       nothing. */
+       shutdown. On macOS closing may take longer: we wait 60 s, and
+       never while PiBoard is already quitting. */
     try {
       autoUpdater.quitAndInstall();
     } catch (e) {
       console.warn("[piboard] installation de la mise a jour / update install:", (e && e.message) || e);
     }
     setTimeout(() => {
+      if (quitting) return;
       const w = parentWindow();
       const failed = {
         type: "warning",
@@ -323,7 +418,7 @@ function wireEvents() {
       };
       if (w) dialog.showMessageBox(w, failed);
       else dialog.showMessageBox(failed);
-    }, 5000);
+    }, platformId === "darwin" ? 60000 : 5000);
   });
 
   autoUpdater.on("error", (err) => {
@@ -346,13 +441,12 @@ function wireEvents() {
       tryFallback().then((started) => {
         if (started) return;
         if (!wasManual) return;
-        manualCheck = false;
         showNotYet();
       });
       return;
     }
     if (!manualCheck) return;
-    manualCheck = false;
+    answered();
     const win = parentWindow();
     /* Cas tres particulier, mais desormais frequent depuis que trois
        plateformes se partagent une meme release : la release existe
@@ -384,6 +478,101 @@ function wireEvents() {
   });
 }
 
+/* Linux, paquet .deb : installation asynchrone par PiBoard lui-meme,
+   puis relance (voir electron/linuxDebInstall.js).
+   Linux .deb: asynchronous install by PiBoard itself, then relaunch. */
+async function installDeb(info) {
+  const file = (info && info.downloadedFile) || autoUpdater.installerPath;
+  const win = parentWindow();
+  const options = {
+    type: "info",
+    buttons: ["Installer maintenant / Install now", "Plus tard / Later"],
+    defaultId: 0,
+    cancelId: 1,
+    title: "PiBoard",
+    message: `PiBoard ${info.version} est pret a etre installe / is ready to install`,
+    detail:
+      "Le systeme va demander votre mot de passe. PiBoard reste utilisable pendant la saisie et " +
+      "l'installation, puis redemarre tout seul sur la nouvelle version.\n\n" +
+      "The system will ask for your password. PiBoard stays usable during the prompt and the " +
+      "install, then restarts by itself on the new version."
+  };
+  const r = win ? await dialog.showMessageBox(win, options) : await dialog.showMessageBox(options);
+  if (r.response !== 0 || !file) return;
+  console.log("[piboard] installation du paquet .deb / installing .deb:", file);
+  const res = await debInstall.install(file);
+  if (res.ok) {
+    console.log("[piboard] paquet installe, relance / package installed, restarting");
+    app.relaunch();
+    app.quit();
+    return;
+  }
+  console.warn("[piboard] installation .deb echouee / .deb install failed:", res.code, res.error);
+  if (res.cancelled) return; // fenetre de mot de passe fermee : rien a dire
+  const w = parentWindow();
+  const failed = {
+    type: "warning",
+    title: "PiBoard",
+    message: "Installation impossible / Install failed",
+    detail:
+      (res.denied ? "Autorisation refusee. / Authorization refused.\n\n" : "") +
+      "Pour installer a la main / to install by hand:\n  sudo dpkg -i " + macInstall.shQuote(file) +
+      "\n\n" + String(res.error || "").slice(-1500)
+  };
+  if (w) dialog.showMessageBox(w, failed);
+  else dialog.showMessageBox(failed);
+}
+
+/* macOS : rend le paquet modifiable si besoin, avec l'accord de
+   l'utilisateur. Renvoie true si l'installation peut continuer.
+   macOS: makes the bundle writable if needed, with the user's consent. */
+async function ensureMacBundleWritable() {
+  const bundle = macInstall.bundlePath(process.execPath);
+  if (!bundle || macInstall.isWritable(bundle)) return true;
+  console.warn("[piboard] paquet non modifiable / bundle not writable:", bundle);
+  const win = parentWindow();
+  const ask = {
+    type: "info",
+    buttons: ["Continuer / Continue", "Plus tard / Later"],
+    defaultId: 0,
+    cancelId: 1,
+    title: "PiBoard",
+    message: "Une autorisation est necessaire, une seule fois / Permission needed, just once",
+    detail:
+      "PiBoard (" + bundle + ") appartient a l'administrateur du Mac : pour se mettre a jour, il " +
+      "doit d'abord vous en rendre proprietaire. macOS va demander votre mot de passe ; PiBoard " +
+      "reste utilisable pendant la saisie. Les mises a jour suivantes n'en auront plus besoin.\n\n" +
+      "PiBoard (" + bundle + ") belongs to the Mac's administrator: to update itself it must first " +
+      "make you its owner. macOS will ask for your password; PiBoard stays usable meanwhile. " +
+      "Later updates will not need it again."
+  };
+  const r = win ? await dialog.showMessageBox(win, ask) : await dialog.showMessageBox(ask);
+  if (r.response !== 0) return false;
+  const res = await macInstall.fixOwnership(bundle, {
+    prompt: "PiBoard a besoin de votre mot de passe pour pouvoir se mettre a jour lui-meme (une seule fois)."
+  });
+  if (res.ok && macInstall.isWritable(bundle)) {
+    console.log("[piboard] paquet rendu a l'utilisateur / bundle given back to the user");
+    return true;
+  }
+  console.warn("[piboard] autorisation refusee ou echouee / permission refused or failed:", res.error);
+  if (!res.cancelled) {
+    const fail = {
+      type: "warning",
+      title: "PiBoard",
+      message: "Autorisation impossible / Permission failed",
+      detail:
+        "PiBoard n'a pas pu devenir modifiable. Dans le Terminal :\n  sudo chown -R $(whoami) " +
+        macInstall.shQuote(bundle) + "\npuis relance la mise a jour (menu Aide).\n\n" +
+        "PiBoard could not be made writable. In Terminal run the command above, then retry the " +
+        "update (Help menu).\n\n" + (res.error || "")
+    };
+    if (win) dialog.showMessageBox(win, fail);
+    else dialog.showMessageBox(fail);
+  }
+  return false;
+}
+
 /* Verification differee de quelques secondes apres l'ouverture : le
    tableau de bord doit s'afficher immediatement, la mise a jour est
    secondaire.
@@ -407,11 +596,16 @@ function initAutoUpdate(windowGetter) {
   }
 
   wireEvents();
+  app.on("before-quit", () => { quitting = true; });
+  /* .deb : pas d'installation a la fermeture par electron-updater, qui
+     figerait PiBoard pendant le mot de passe (voir installDeb).
+     .deb: no install on quit by electron-updater, it would freeze. */
+  if (IS_DEB) autoUpdater.autoInstallOnAppQuit = false;
   setTimeout(() => {
     manualCheck = false;
     applyChannel();
     useGithubFeed();
-    autoUpdater.checkForUpdates().catch(() => { /* signale par l'evenement error / reported by the error event */ });
+    startCheck("demarrage / startup");
   }, STARTUP_DELAY_MS);
 }
 
@@ -433,9 +627,10 @@ function checkForUpdatesManually(win) {
 
   wireEvents();
   manualCheck = true;
+  armWatchdog();
   applyChannel();
   useGithubFeed();
-  autoUpdater.checkForUpdates().catch(() => { /* signale par l'evenement error / reported by the error event */ });
+  startCheck("manuelle / manual");
 }
 
-module.exports = { initAutoUpdate, checkForUpdatesManually, applyChannel };
+module.exports = { initAutoUpdate, checkForUpdatesManually, applyChannel, _internals: { ensureMacBundleWritable, installDeb, IS_DEB, MANUAL_WATCHDOG_MS, STALE_CHECK_MS } };

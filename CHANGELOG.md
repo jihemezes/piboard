@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.189.1
+
+- **Linux (.deb) : PiBoard figé pendant le mot de passe, « Forcer à quitter », pas de relance.** Signalé par Jean-Michel
+  (d'abord décrit comme Android, il s'agit de son PC Linux). Cause : pour un paquet .deb, electron-updater installe
+  avec `pkexec dpkg -i` lancé par `spawnSync`, ce qui BLOQUE le processus principal pendant toute la saisie du mot de
+  passe ; le bureau croit PiBoard planté et propose de le tuer, ce qui emporte l'installation et la relance prévue.
+  Nouveau `electron/linuxDebInstall.js` : PiBoard installe lui-même le .deb téléchargé avec un `pkexec` ASYNCHRONE
+  (`/bin/sh -c 'dpkg -i "$1" || apt-get install -f -y'`, fichier passé en argument), reste réactif, puis
+  `app.relaunch()` + `app.quit()` ; fenêtre de mot de passe fermée (126) = annulation silencieuse ; échec = message
+  avec la commande `sudo dpkg -i` ; `autoInstallOnAppQuit` coupé pour le .deb (il figerait la fermeture).
+  L'AppImage n'est pas concernée.
+- **« Rechercher une mise à jour » restait muet** (toutes plateformes) : electron-updater n'accepte qu'une
+  vérification à la fois, une vérification précédente suspendue (requête réseau sans réponse) faisait renvoyer à
+  chaque appel la même promesse en attente, jusqu'à la relance. Désormais une vérification de plus de 30 s est
+  abandonnée avant d'en lancer une autre, une vérification manuelle sans réponse au bout de 45 s affiche « Pas de
+  réponse » (la suivante repart de zéro), la recherche de repli (API GitHub) a un délai de 15 s, chaque étape est
+  journalisée, et le journal de la session précédente est gardé (`piboard-previous.log`).
+- **Mac, par précaution** (même symptôme possible) : `electron/macInstall.js` — si le paquet `PiBoard.app` n'est pas
+  modifiable (Squirrel.Mac demanderait alors l'autorisation sur le fil principal), PiBoard le rend à l'utilisateur
+  via `osascript … with administrator privileges` (processus à part, mot de passe une seule fois) ; script détaché de
+  relance après ShipIt ; avertissement « Installation impossible » après 60 s sur Mac (5 s ailleurs) et jamais
+  pendant la fermeture.
+- Test : `desktopUpdater.test.js` (electron simulé : vérification bloquée, chien de garde, délai du repli ; .deb :
+  pkexec asynchrone, sans injection, annulation, échec, relance ; macOS : détection, osascript, relance). Aide FR/EN.
+
 ## 1.189.0
 
 - **Nouvelle tuile « Écran de hacker » (`hacker`).** Idée de Jean-Michel : un faux écran de hacker de film, animé,

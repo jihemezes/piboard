@@ -54,7 +54,10 @@ function pickFallbackRelease(releases, currentVersion, yml, allowPrerelease) {
 async function findFallback(opts) {
   const o = opts || {};
   const f = o.fetch || fetch;
-  const res = await f(API, { headers: { Accept: "application/vnd.github+json", "User-Agent": "PiBoard-updater" } });
+  // Delai de 15 s (1.190.0) : une requete sans reponse bloquait la
+  // verification manuelle. 15 s timeout: a hung request blocked the check.
+  const signal = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(o.timeoutMs || 15000) : undefined;
+  const res = await f(API, { headers: { Accept: "application/vnd.github+json", "User-Agent": "PiBoard-updater" }, signal });
   if (!res.ok) throw new Error("GitHub API HTTP " + res.status);
   const list = await res.json();
   return pickFallbackRelease(list, o.currentVersion, o.yml, !!o.allowPrerelease);

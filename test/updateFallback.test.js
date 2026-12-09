@@ -42,6 +42,6 @@ const releases = [
 
   // Le module de mise a jour s'appuie bien sur le repli et remet la source GitHub avant chaque verification.
   const src = require("fs").readFileSync(require("path").join(__dirname, "..", "electron", "updater.js"), "utf8");
-  assert.ok(/tryFallback\(\)/.test(src) && /useGithubFeed\(\);\s*\n\s*autoUpdater\.checkForUpdates/.test(src), "repli branche dans updater.js");
+  assert.ok(/tryFallback\(\)/.test(src) && /useGithubFeed\(\);\s*\n\s*startCheck\(/.test(src), "repli branche dans updater.js");
   console.log("updateFallback : tous les tests OK");
 })().catch((e) => { console.error(e); process.exit(1); });

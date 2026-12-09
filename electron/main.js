@@ -96,6 +96,11 @@ const LOG_DIR = path.join(app.getPath("userData"), "logs");
 const LOG_FILE = path.join(LOG_DIR, "piboard.log");
 try {
   fs.mkdirSync(LOG_DIR, { recursive: true });
+  /* 1.190.0 : le journal de la session precedente est garde a cote
+     (piboard-previous.log) -- un souci de mise a jour se constate souvent
+     APRES avoir relance PiBoard, et le journal utile etait efface.
+     The previous session's log is kept next to it. */
+  try { fs.renameSync(LOG_FILE, path.join(LOG_DIR, "piboard-previous.log")); } catch (e) { /* premier lancement / first launch */ }
   fs.writeFileSync(LOG_FILE, "");
 } catch (e) { /* dossier inaccessible : la console normale reste disponible en repli / unreachable folder: the normal console remains available as a fallback */ }
 
