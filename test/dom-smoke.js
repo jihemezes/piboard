@@ -3739,15 +3739,11 @@ function catalogItemFor(catalog, document, widgetId) {
       && document.getElementById("setSSIdleMode").value === "hacker");
     assert("plages horaires : mode « Ecran de hacker » propose",
       !!document.querySelector('#setSSSlot0Mode option[value="hacker"]'));
-    assert("ecran de hacker en veille : melange, vert, normal, sans son par defaut",
-      document.getElementById("setSSHackerContent").value === "mix"
-      && document.getElementById("setSSHackerPalette").value === "green"
-      && document.getElementById("setSSHackerIntensity").value === "normal"
-      && document.getElementById("setSSHackerSound").checked === false);
+    // 1.190.0 : la veille reprend la composition d'une tuile Ecran de hacker.
+    assert("ecran de hacker en veille : composition reprise d'une tuile (liste proposee)",
+      !!document.querySelector('#setSSHackerTile option[value=""]'));
     document.getElementById("setSSIdleEnabled").checked = true;
     document.getElementById("setSSIdleMinutes").value = "1";
-    document.getElementById("setSSHackerPalette").value = "amber";
-    document.getElementById("setSSHackerContent").value = "terminal";
     // Tableau au repos : ni edition, ni guide de demarrage ouvert (la veille
     // ne se declenche jamais pendant une session de configuration).
     // Board at rest: no editing, no quick start open.
@@ -3769,11 +3765,14 @@ function catalogItemFor(catalog, document, widgetId) {
     const put = putCalls.filter((c) => c.url.includes("/api/settings")).pop();
     const ssb = put ? JSON.parse(put.body).screensaver : {};
     assert("veille sur inactivite enregistree", ssb.idleEnabled === true && ssb.idleMinutes === 1 && ssb.idleMode === "hacker"
-      && ssb.hackerPalette === "amber" && ssb.hackerContent === "terminal");
+      && ssb.hackerTile === "");
     const ov = document.getElementById("screensaverOverlay");
     assert("PiBoard delaisse depuis 2 min : la veille se lance seule", !ov.hidden);
-    assert("la veille montre l'ecran de hacker, sans bouton hacker typer",
-      !!document.querySelector("#screensaverSlideshow .pw-hacker .phk-term") && !document.querySelector("#screensaverSlideshow .phk-typer-btn"));
+    assert("la veille montre un ecran de hacker compose, sans bouton hacker typer ni outils d'edition",
+      document.querySelectorAll("#screensaverSlideshow .pw-hacker .phk-win").length >= 3
+      && !!document.querySelector("#screensaverSlideshow .pw-hacker .phk-term")
+      && !document.querySelector("#screensaverSlideshow .phk-typer-btn")
+      && !document.querySelector("#screensaverSlideshow .phk-toolbar"));
     // Le curseur revient sur PiBoard : reveil (premier mouvement = reference).
     document.dispatchEvent(new window.MouseEvent("pointermove", { bubbles: true, screenX: 103, screenY: 102 }));
     assert("un tremblement de souris ne reveille pas", !ov.hidden);

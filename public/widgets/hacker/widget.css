@@ -1,4 +1,4 @@
-/* PiBoard - tuile Ecran de hacker (1.189.0). Couleurs via --phk-* (palette). */
+/* PiBoard - tuile Ecran de hacker (1.189.0, composants 1.190.0). Couleurs via --phk-* (palette). */
 .pw-hacker {
   position: relative;
   width: 100%;
@@ -139,3 +139,96 @@
   .pw-hacker .phk-banner pre { animation: none; }
   .pw-hacker .phk-win { transition: none; }
 }
+
+/* ===== 1.190.0 : ecran compose / composed screen ===== */
+.pw-hacker .phk-backdrop { position: absolute; inset: 0; }
+.pw-hacker .phk-backdrop > * { position: absolute; inset: 0; }
+.pw-hacker .phk-backdrop .phk-bgmatrix { opacity: .35; }
+.pw-hacker .phk-backdrop .phk-bgmap { opacity: .5; }
+.pw-hacker.phk-bg-gradient { background: radial-gradient(ellipse at 30% 20%, color-mix(in srgb, var(--phk-fg) 18%, var(--phk-bg)) 0%, var(--phk-bg) 70%); }
+.pw-hacker.phk-bg-black { background: #000; }
+
+/* Composant : bordures et lueurs selon la graine / borders and glows by seed */
+.pw-hacker .phk-win.phk-v1 { border-radius: 6px; overflow: hidden; }
+.pw-hacker .phk-win.phk-v2 { border-style: double; border-width: 3px; }
+.pw-hacker .phk-win.phk-v3 { border-color: var(--phk-dim); }
+.pw-hacker .phk-win.phk-v3 .phk-bar { background: transparent; color: var(--phk-fg); border-bottom: 1px solid var(--phk-dim); }
+.pw-hacker .phk-win.phk-g0 { box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+.pw-hacker .phk-win.phk-g2 { box-shadow: 0 0 26px color-mix(in srgb, var(--phk-fg) 45%, transparent); }
+.pw-hacker .phk-win .phk-pin { font-size: 9px; }
+.pw-hacker .phk-win { transition: none; }
+.pw-hacker .phk-html { padding: 6px 8px; height: 100%; box-sizing: border-box; overflow: hidden; }
+.pw-hacker .phk-html > pre.phk-text { padding: 0; }
+
+/* Commandes d'edition : visibles seulement en mode edition */
+.pw-hacker .phk-tools { display: none; margin-left: auto; gap: 2px; }
+.pw-hacker .phk-tools button { font: inherit; font-size: 11px; line-height: 1; padding: 2px 4px; border: 0; border-radius: 3px; background: var(--phk-bg); color: var(--phk-fg); cursor: pointer; }
+.pw-hacker .phk-resize { display: none; position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, var(--phk-fg) 50%); }
+.pw-hacker.phk-editing .phk-tools { display: inline-flex; }
+.pw-hacker.phk-editing .phk-resize { display: block; }
+.pw-hacker.phk-editing .phk-bar { cursor: move; touch-action: none; }
+.pw-hacker.phk-editing .phk-desk { background-image: linear-gradient(color-mix(in srgb, var(--phk-fg) 10%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--phk-fg) 10%, transparent) 1px, transparent 1px); background-size: calc(100% / 12) calc(100% / 12); }
+.pw-hacker.phk-editing.phk-free .phk-desk { background-image: none; }
+.pw-hacker .phk-win.phk-dragging { outline: 2px dashed var(--phk-hi); opacity: .9; }
+.pw-hacker .phk-toolbar { position: absolute; left: 6px; bottom: 6px; z-index: 9500; display: flex; gap: 6px; align-items: center; padding: 4px 6px; border-radius: 8px; background: color-mix(in srgb, var(--phk-bg) 90%, transparent); border: 1px solid var(--phk-fg); font-size: 11px; }
+.pw-hacker .phk-toolbar button { font: inherit; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--phk-fg); background: transparent; color: var(--phk-fg); cursor: pointer; }
+.pw-hacker .phk-toolbar label { display: inline-flex; gap: 4px; align-items: center; color: var(--phk-fg); cursor: pointer; }
+.pw-hacker.phk-editing .phk-typer-btn { display: none; }
+
+/* Fenetres flottantes / floating windows */
+.pw-hacker.phk-panel { position: fixed; inset: 0; z-index: 100001; width: auto; height: auto; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); font-size: 13px; line-height: 1.35; }
+.pw-hacker .phk-panel-box { width: min(760px, 94vw); max-height: 86vh; display: flex; flex-direction: column; background: var(--phk-bg); border: 1px solid var(--phk-fg); border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.pw-hacker .phk-panel-h { display: flex; align-items: center; padding: 10px 14px; font-weight: 700; color: var(--phk-hi); border-bottom: 1px solid var(--phk-dim); }
+.pw-hacker .phk-close { margin-left: auto; background: transparent; border: 0; color: var(--phk-fg); font-size: 16px; cursor: pointer; }
+.pw-hacker .phk-panel-b { padding: 10px 14px 14px; overflow: auto; }
+.pw-hacker .phk-panel-b h4 { margin: 12px 0 6px; color: var(--phk-alt); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.pw-hacker .phk-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+.pw-hacker .phk-pick { text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--phk-dim); background: transparent; color: var(--phk-fg); cursor: pointer; font: inherit; }
+.pw-hacker .phk-pick:hover, .pw-hacker .phk-pick:focus-visible { border-color: var(--phk-fg); background: color-mix(in srgb, var(--phk-fg) 10%, transparent); }
+.pw-hacker .phk-pick b { display: block; color: var(--phk-hi); }
+.pw-hacker .phk-pick small { display: block; color: var(--phk-dim); font-size: 11.5px; margin-top: 2px; }
+.pw-hacker .phk-pick.phk-confirm { border-color: #ff3b3b; }
+.pw-hacker .phk-pick.phk-confirm small { color: #ff8a8a; }
+.pw-hacker .phk-note { color: var(--phk-dim); margin: 0 0 8px; }
+.pw-hacker .phk-form { display: grid; gap: 8px; }
+.pw-hacker .phk-f { display: grid; grid-template-columns: 200px 1fr; gap: 8px; align-items: center; color: var(--phk-fg); }
+.pw-hacker .phk-f[hidden] { display: none; }
+.pw-hacker .phk-f.phk-fc { display: flex; }
+.pw-hacker .phk-f input[type="text"], .pw-hacker .phk-f input[type="number"], .pw-hacker .phk-f select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--phk-dim); background: #000; color: var(--phk-hi); }
+.pw-hacker .phk-f input[type="color"] { width: 60px; height: 30px; border: 1px solid var(--phk-dim); background: transparent; }
+.pw-hacker .phk-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.pw-hacker .phk-actions button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--phk-fg); background: transparent; color: var(--phk-fg); cursor: pointer; }
+.pw-hacker .phk-actions .phk-ok { background: var(--phk-fg); color: var(--phk-bg); font-weight: 700; }
+
+/* Contenus des composants / component contents */
+.pw-hacker .phk-hd, .pw-hacker .phk-hd2 { color: var(--phk-hi); font-weight: 700; }
+.pw-hacker .phk-bad { color: #ff5c5c; font-weight: 700; }
+.pw-hacker .phk-sev { font-weight: 700; }
+.pw-hacker .phk-sev-low { color: #7ee787; }
+.pw-hacker .phk-sev-medium { color: #ffd23f; }
+.pw-hacker .phk-sev-high { color: #ff8c42; }
+.pw-hacker .phk-sev-critical { color: #ff3b3b; animation: phk-blink 1.6s steps(1) infinite; }
+.pw-hacker .pw-tcp { color: var(--phk-fg); }
+.pw-hacker .pw-dns { color: #8ec5ff; }
+.pw-hacker .pw-http { color: #b5f08a; }
+.pw-hacker .pw-tls { color: #d2a8ff; }
+.pw-hacker .pw-smb { color: #ffd23f; }
+.pw-hacker .pw-krb { color: #ff9f7a; }
+.pw-hacker .pw-ldap { color: #7ee7d4; }
+.pw-hacker .pw-arp { color: #f0f0a0; }
+.pw-hacker .phk-asciicomp { height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pw-hacker .phk-asciicomp pre { margin: 0; font: inherit; line-height: 1; color: var(--phk-hi); text-shadow: 0 0 8px var(--phk-fg); white-space: pre; }
+.pw-hacker .phk-blinkslow { animation: phk-blink 2.4s steps(1) infinite; }
+.pw-hacker .phk-clocks { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-around; gap: 6px; }
+.pw-hacker .phk-clock { text-align: center; }
+.pw-hacker .phk-clock-t { font-size: 18px; line-height: 22px; color: var(--phk-hi); text-shadow: 0 0 6px var(--phk-fg); }
+.pw-hacker .phk-clock-n { font-size: 10px; color: var(--phk-dim); letter-spacing: .1em; }
+.pw-hacker .phk-countdown { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.pw-hacker .phk-cd-l { font-size: 10.5px; letter-spacing: .12em; color: var(--phk-alt); }
+.pw-hacker .phk-cd-t { font-size: 30px; line-height: 36px; font-weight: 700; color: var(--phk-hi); text-shadow: 0 0 10px var(--phk-fg); }
+.pw-hacker .phk-cd-t.phk-cd-hot { color: #ff3b3b; text-shadow: 0 0 12px #ff3b3b; }
+
+/* Alerte : bordures en rouge pendant un message d'alarme */
+.pw-hacker.phk-alarm .phk-win { border-color: #ff3b3b !important; animation: phk-alarm 0.9s steps(1) infinite; }
+@keyframes phk-alarm { 50% { box-shadow: 0 0 22px #ff3b3b; } }
+@media (prefers-reduced-motion: reduce) { .pw-hacker.phk-alarm .phk-win, .pw-hacker .phk-sev-critical, .pw-hacker .phk-blinkslow { animation: none; } }

@@ -955,42 +955,10 @@
       <!-- Ecran de hacker en veille (1.189.0) / hacker screen as screen saver -->
       <fieldset class="form-section" id="secSaverHacker" data-help="saver">
         <legend data-i18n="setp.sec.saverHacker">Hacker screen</legend>
-        <p class="hint" data-i18n="ss.hacker.intro">Used by any slot, or the idle sleep, set to "Hacker screen". Everything shown is made up: nothing from the machine is read.</p>
+        <p class="hint" data-i18n="ss.hacker.intro2">The screen saver reuses the composition, colours, background and messages of a Hacker screen tile. Everything is made up: nothing from the machine is read.</p>
         <label class="field">
-          <span data-i18n="ss.hacker.content">Content</span>
-          <select id="setSSHackerContent">
-            <option value="mix" data-i18n="ss.hacker.content.mix">Everything mixed</option>
-            <option value="terminal" data-i18n="ss.hacker.content.terminal">Terminal only</option>
-            <option value="code" data-i18n="ss.hacker.content.code">Scrolling code</option>
-            <option value="matrix" data-i18n="ss.hacker.content.matrix">Character rain</option>
-            <option value="map" data-i18n="ss.hacker.content.map">World map / trace</option>
-            <option value="radar" data-i18n="ss.hacker.content.radar">Radar and oscilloscope</option>
-            <option value="banner" data-i18n="ss.hacker.content.banner">Big ASCII messages</option>
-          </select>
-        </label>
-        <label class="field">
-          <span data-i18n="ss.hacker.palette">Colours</span>
-          <select id="setSSHackerPalette">
-            <option value="green" data-i18n="ss.hacker.palette.green">Phosphor green</option>
-            <option value="amber" data-i18n="ss.hacker.palette.amber">Amber</option>
-            <option value="cyan" data-i18n="ss.hacker.palette.cyan">Cyan (sci-fi movie)</option>
-            <option value="red" data-i18n="ss.hacker.palette.red">Alert red</option>
-            <option value="purple" data-i18n="ss.hacker.palette.purple">Purple</option>
-            <option value="white" data-i18n="ss.hacker.palette.white">White</option>
-            <option value="theme" data-i18n="ss.hacker.palette.theme">Theme accent colour</option>
-          </select>
-        </label>
-        <label class="field">
-          <span data-i18n="ss.hacker.intensity">Intensity</span>
-          <select id="setSSHackerIntensity">
-            <option value="calm" data-i18n="ss.hacker.intensity.calm">Calm</option>
-            <option value="normal" data-i18n="ss.hacker.intensity.normal">Normal</option>
-            <option value="frantic" data-i18n="ss.hacker.intensity.frantic">Frantic</option>
-          </select>
-        </label>
-        <label class="field checkbox">
-          <input type="checkbox" id="setSSHackerSound">
-          <span data-i18n="ss.hacker.sound">Sounds (beeps, typing)</span>
+          <span data-i18n="ss.hacker.tile">Composition to reuse</span>
+          <select id="setSSHackerTile"></select>
         </label>
       </fieldset>
 

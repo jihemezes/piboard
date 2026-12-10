@@ -1,6 +1,6 @@
 /* ============================================================
    PiBoard - app.js
-   Version 1.189.1
+   Version 1.190.0
 
    Coeur du tableau de bord :
      - grille Gridstack (12 colonnes) et persistance serveur, plus un
@@ -10796,10 +10796,7 @@
     $("setSSIdleEnabled").checked = ss.idleEnabled === true;
     $("setSSIdleMinutes").value = String(SS_IDLE_OPTIONS.includes(Number(ss.idleMinutes)) ? Number(ss.idleMinutes) : 5);
     $("setSSIdleMode").value = ["hacker", "slideshow", "black"].includes(ss.idleMode) ? ss.idleMode : "hacker";
-    $("setSSHackerContent").value = ss.hackerContent || "mix";
-    $("setSSHackerPalette").value = ss.hackerPalette || "green";
-    $("setSSHackerIntensity").value = ss.hackerIntensity || "normal";
-    $("setSSHackerSound").checked = ss.hackerSound === true;
+    renderHackerTileOptions(ss.hackerTile || "");
     $("setSSInactivityTimeout").value = SS_INACTIVITY_OPTIONS.includes(Number(ss.inactivityTimeout))
       ? String(ss.inactivityTimeout) : "5";
     loadScreensaverMedia();
@@ -10836,10 +10833,7 @@
       idleEnabled: $("setSSIdleEnabled").checked,
       idleMinutes: Number($("setSSIdleMinutes").value) || 5,
       idleMode: $("setSSIdleMode").value || "hacker",
-      hackerContent: $("setSSHackerContent").value || "mix",
-      hackerPalette: $("setSSHackerPalette").value || "green",
-      hackerIntensity: $("setSSHackerIntensity").value || "normal",
-      hackerSound: $("setSSHackerSound").checked
+      hackerTile: $("setSSHackerTile").value || ""
     };
   }
 
@@ -11025,6 +11019,38 @@
     activateScreensaver(match, key);
   }
 
+  /* Ecran de hacker en veille (1.190.0) : il reprend la composition
+     d'une tuile Ecran de hacker (choisie, sinon la premiere trouvee),
+     ou a defaut la disposition « Film des annees 90 ».
+     Hacker screen saver: reuses a Hacker screen tile's composition. */
+  function hackerTiles() {
+    const out = [];
+    for (const [id, rec] of tiles) {
+      if (rec && rec.conf && rec.conf.widget === "hacker") {
+        const s = rec.conf.settings || {};
+        out.push({ id, label: String(s._title || "").trim() || i18n.t("ss.mode.hacker") + " " + (out.length + 1), settings: s });
+      }
+    }
+    return out;
+  }
+
+  function renderHackerTileOptions(current) {
+    const sel = $("setSSHackerTile");
+    if (!sel) return;
+    const list = hackerTiles();
+    sel.innerHTML = `<option value="">${escapeHtml(i18n.t(list.length ? "ss.hacker.tile.first" : "ss.hacker.tile.none"))}</option>` +
+      list.map((x) => `<option value="${escapeHtmlAttr(x.id)}">${escapeHtml(x.label)}</option>`).join("");
+    sel.value = list.some((x) => x.id === current) ? current : "";
+  }
+
+  function hackerSaverSettings(ss) {
+    const list = hackerTiles();
+    const pickTile = list.find((x) => x.id === ss.hackerTile) || list[0];
+    // Copie : la veille ne doit jamais modifier la tuile / copy: never alters the tile.
+    const base = pickTile ? JSON.parse(JSON.stringify(pickTile.settings)) : {};
+    return Object.assign(base, { typerButton: false, __screensaver: true });
+  }
+
   /* Veille sur inactivite (1.189.0) : PiBoard s'endort quand PERSONNE
      ne l'a touche depuis N minutes -- souris passee dessus, clic, tap,
      molette ou touche. Seule l'activite sur PiBoard compte : on peut
@@ -11066,10 +11092,7 @@
         try {
           ssActiveInstance = new Klass({
             el: ssiEl, instanceId: "t-screensaver-hacker", manifest, api: widgetApi, i18n,
-            settings: Object.assign({}, defaultsFor(manifest), {
-              content: ss.hackerContent || "mix", palette: ss.hackerPalette || "green",
-              intensity: ss.hackerIntensity || "normal", sound: ss.hackerSound === true, typerButton: false
-            })
+            settings: Object.assign({}, defaultsFor(manifest), hackerSaverSettings(ss))
           });
           ssActiveInstance.init();
         } catch (e) {

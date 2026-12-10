@@ -32,6 +32,24 @@
 
 # Nouveautes / What's new
 
+## 1.190.0
+
+**Écran de hacker : composez votre propre écran**
+
+L'écran de hacker se compose maintenant à la main : en mode édition, ajoutez des fenêtres parmi 29 composants
+(Wireshark, Nmap, BloodHound, Hashcat, Mimikatz, Splunk, carte du monde, radar, horloges…), posez-les où vous voulez,
+superposez-les, donnez à chacune sa couleur, sa vitesse et ses options, animée ou figée. Choisissez un fond, réglez
+la fréquence des « ACCESS GRANTED », ou partez d'une disposition toute faite comme « Salle de crise SOC ».
+
+---
+
+**Hacker screen: compose your own screen**
+
+The hacker screen is now composed by hand: in edit mode, add windows from 29 components (Wireshark, Nmap,
+BloodHound, Hashcat, Mimikatz, Splunk, world map, radar, clocks…), place them anywhere, overlap them, give each one
+its colour, speed and options, animated or frozen. Pick a background, set how often "ACCESS GRANTED" shows up, or
+start from a ready-made layout such as "SOC war room".
+
 ## 1.189.0
 
 **Écran de hacker : faites-vous votre film**

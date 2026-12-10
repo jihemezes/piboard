@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.190.0
+
+- **Écran de hacker composé.** Jean-Michel veut une tuile plus personnalisable, sur le modèle des cartes F1/MotoGP :
+  des « composants » dont on choisit l'objet, la taille et la place. Ses choix : toutes les idées précédentes gardées
+  comme composants ; un composant ajoutable plusieurs fois avec un rendu légèrement différent ; contenu animé ou
+  statique (tiré une fois, renouvelé à chaque affichage) ; pas de boucles trop rapides ; déplacement libre et
+  chevauchement ; grille fine (48 × 48, aimant optionnel) ; options par composant ; couleurs différentes par
+  composant ; Matrix n'est plus qu'un fond parmi d'autres ; messages ACCESS GRANTED… gardés en option et minutés ;
+  plus de mode automatique ; l'écran de veille reprend la composition d'une tuile.
+- 29 composants (`window.PiBoardHackerComponents`) en 5 familles : terminaux et code (terminal, code, hexdump), réseau
+  (Wireshark, tcpdump, Nmap, Shodan, Aircrack-ng, topologie), attaque imitée (Metasploit, Hashcat, Mimikatz/Rubeus,
+  BloodHound, Burp Suite, cassage), défense (SIEM/Splunk, Snort/Suricata, flux de CVE, moniteur, htop), visuels
+  (logiciel à titre ASCII, texte ASCII, pluie, carte, radar, SDR, globe, horloges, compte à rebours). Cadences
+  Lente / Normale / Vive plafonnées (≤ ~30 caractères/s, ≤ ~2,5 lignes/s, 4 à 12 images/s).
+- Édition (mode édition du tableau) : barre « ＋ Composant / ▦ Dispositions / Aimanter », barre de titre pour
+  déplacer, coin pour redimensionner, ⚙ ⤒ ↑ ↓ ⤓ ⧉ ✕ ; « toujours au premier plan » ; fenêtre de réglages du composant
+  (titre, contenu, vitesse, couleur parmi palettes / accent / couleur libre, options propres) ; gestes arrêtés avant
+  Gridstack. Graine par exemplaire : teinte (±12°), bordure, lueur, titre. Composition dans le réglage `components`.
+- Dispositions : Salle de crise SOC, Pentest Active Directory, Film des années 90, Mur de surveillance, Un seul
+  terminal (double toucher pour confirmer). Reprise automatique des tuiles 1.189 (`content`).
+- Réglages de la tuile : couleur, fond (Matrix, hexagones, circuits, étoiles, carte estompée, dégradé, noir),
+  messages (fréquence 1–30 min ±30 %, durée, 10 messages à cocher, messages personnalisés, alerte rouge des bordures),
+  sons, bouton hacker typer. Réglages supprimés : `content`, `intensity`, `banners`.
+- Écran de veille « Écran de hacker » : reprend la composition d'une tuile (`screensaver.hackerTile`, sinon la
+  première, sinon « Film des années 90 »), sans outils d'édition ni hacker typer.
+- Tests : `hacker.test.js` réécrit (rien de réel, 29 composants animés et statiques, statique figé, cadences, options,
+  géométrie, composition complète par vrais gestes, dispositions, reprise 1.189, fonds, messages, typer, économie) ;
+  `dom-smoke.js` mis à jour. Aide FR/EN, README.
+
 ## 1.189.1
 
 - **Linux (.deb) : PiBoard figé pendant le mot de passe, « Forcer à quitter », pas de relance.** Signalé par Jean-Michel

@@ -214,8 +214,8 @@
           <div class="help-opt"><span class="help-opt-name">Au bout de (minutes sans activité sur PiBoard)</span><span class="help-opt-desc">De 1 à 60 minutes, 5 par défaut.</span></div>
           <div class="help-opt"><span class="help-opt-name">Écran de veille affiché</span><span class="help-opt-desc">Écran de hacker (par défaut), Diaporama ou Noir.</span></div>
           <p><u>Écran de hacker</u></p>
-          <p>Le faux écran de hacker de la tuile du même nom, en plein écran, pour toute plage horaire ou pour la veille sur inactivité réglée sur « Écran de hacker ». Tout est inventé : rien de la machine n'est lu.</p>
-          <div class="help-opt"><span class="help-opt-name">Contenu, Couleurs, Intensité, Sons</span><span class="help-opt-desc">Les mêmes choix que dans la tuile Écran de hacker (voir sa fiche). Pas de bouton « hacker typer » en veille : toute touche réveille.</span></div>
+          <p>Le faux écran de hacker d'une tuile du même nom, en plein écran, pour toute plage horaire ou pour la veille sur inactivité réglée sur « Écran de hacker ». Tout est inventé : rien de la machine n'est lu.</p>
+          <div class="help-opt"><span class="help-opt-name">Composition à reprendre</span><span class="help-opt-desc">La tuile Écran de hacker dont la veille reprend les composants, le fond, les couleurs et les messages ; par défaut la première trouvée, et sans aucune tuile, la disposition « Film des années 90 ». Pas de bouton « hacker typer » ni d'outils d'édition en veille : toute touche réveille.</span></div>
 
 <h4>Réglages — Contenus et services</h4>
           <p><u>Bibliothèque d'images</u></p>
@@ -331,7 +331,7 @@
           <div class="help-opt"><span class="help-opt-name">Screen saver shown</span><span class="help-opt-desc">Hacker screen (default), Slideshow or Black.</span></div>
           <p><u>Hacker screen</u></p>
           <p>The fake hacker screen of the tile of the same name, full screen, for any time slot or the idle sleep set to "Hacker screen". Everything is made up: nothing from the machine is read.</p>
-          <div class="help-opt"><span class="help-opt-name">Content, Colours, Intensity, Sounds</span><span class="help-opt-desc">The same choices as in the Hacker screen tile (see its page). No "hacker typer" button in the screen saver: any key wakes.</span></div>
+          <div class="help-opt"><span class="help-opt-name">Composition to reuse</span><span class="help-opt-desc">The Hacker screen tile whose components, background, colours and messages the screen saver reuses; the first one found by default, and without any such tile, the "90s movie" layout. No "hacker typer" button or editing tools in the screen saver: any key wakes.</span></div>
 
 <h4>Settings — Content and services</h4>
           <p><u>Image library</u></p>
@@ -2096,77 +2096,143 @@ Franceinfo".</span></div>
       group: "tiles",
       title: { fr: "Écran de hacker", en: "Hacker screen" },
       sub: {
-        fr: "Un faux écran de hacker de film, animé, pour le plaisir — avec un « hacker typer » plein écran.",
-        en: "An animated fake movie-style hacker screen, just for fun — with a full-screen \"hacker typer\"."
+        fr: "Un faux écran de hacker de film, composé à votre goût avec des composants qui se superposent — et un « hacker typer » plein écran.",
+        en: "A fake movie-style hacker screen, composed your way with overlapping components — and a full-screen \"hacker typer\"."
       },
       html: {
         fr: `
 <span class="help-size">Taille : 6×5 par défaut, de 2×2 à 12×16</span>
 
 <h4>Objectif</h4>
-<p>Faire illusion, comme dans les films : un écran qui s'agite tout seul avec des terminaux, du code et des logiciels mystérieux. Mettez-en une grande, ou plusieurs côte à côte avec des contenus différents pour un mur d'écrans.</p>
+<p>Faire illusion, comme dans les films : un écran rempli de fenêtres d'outils de hacker qui s'agitent toutes seules. Vous choisissez les fenêtres — les <b>composants</b> —, leur taille, leur place, leur couleur et leur contenu.</p>
 <p><b>Ce que la tuile sait faire :</b></p>
 <ul>
-  <li><b>Fenêtres de terminal</b> qui s'ouvrent, se chevauchent, passent devant et se ferment, chacune avec sa barre de titre.</li>
-  <li><b>Commandes crédibles</b> tapées caractère par caractère : PowerShell et Active Directory, Azure CLI, Python, bash, nmap, hashcat, kubectl…</li>
-  <li><b>Code qui s'écrit tout seul</b> avec numéros de ligne et mots-clés en surbrillance (Python, PowerShell, C, Terraform, SQL, Go, Rust…).</li>
-  <li><b>Logiciels à titre en ASCII art</b> (CRYPTOBREAKER, NEURAL TRACE…) avec barres de progression, cassage de mot de passe, moniteur système, hexdump.</li>
-  <li><b>Carte du monde</b> avec liaisons entre villes, <b>radar</b>, oscilloscope et spectre, <b>pluie de caractères</b>.</li>
-  <li><b>Gros messages</b> clignotants : ACCESS GRANTED, ACCESS DENIED, SYSTEM BREACH…</li>
-  <li><b>Hacker typer</b> : une fenêtre plein écran où chaque touche frappée fait apparaître du code.</li>
+  <li><b>29 composants</b>, dont des imitations d'outils cyber connus (Wireshark, Nmap, Metasploit, Hashcat, BloodHound, Mimikatz, Splunk, Snort, Shodan, Aircrack-ng, htop…).</li>
+  <li>Placement <b>libre</b> sur une grille fine de 48 × 48, avec ou sans aimant ; les composants peuvent <b>se chevaucher</b>.</li>
+  <li>Un même composant peut être posé <b>plusieurs fois</b> : chaque exemplaire a un rendu légèrement différent (teinte, bordure, titre, données).</li>
+  <li>Pour chaque composant : contenu <b>animé</b> ou <b>statique</b>, vitesse, couleur, titre, « toujours au premier plan » et options propres.</li>
+  <li><b>Fonds</b> au choix, <b>dispositions</b> toutes faites, <b>messages</b> minutés (ACCESS GRANTED…) avec alerte rouge, et <b>hacker typer</b>.</li>
 </ul>
-<p><b>Tout est inventé.</b> Rien de la machine qui fait tourner PiBoard n'est lu ni affiché : les adresses IP viennent des plages réservées à la documentation ou de plages privées tirées au hasard, les domaines sont en « .example », les serveurs et comptes sont fictifs, et aucune commande n'est jamais exécutée — ce ne sont que des textes.</p>
+<p><b>Tout est inventé.</b> Aucun outil n'est réellement lancé et rien de la machine n'est lu : les adresses IP viennent des plages réservées à la documentation ou de plages privées tirées au hasard, les domaines sont en « .example », les serveurs, comptes, mots de passe et hachages sont fictifs. Les textes que vous saisissez (cible Nmap, recherche Shodan…) ne sont qu'affichés.</p>
+
+<h4>Composer l'écran</h4>
+<p>Passez le tableau en <b>mode édition</b>. En bas à gauche de la tuile apparaît une barre : <b>＋ Composant</b> ouvre la liste des composants par familles, <b>▦ Dispositions</b> propose des écrans tout faits, et <b>Aimanter</b> cale les composants sur la grille (décochez pour les placer au quart de case près). La grille de 48 × 48 cases s'affiche en fond pendant l'édition.</p>
+<ul>
+  <li><b>Déplacer</b> : saisissez la barre de titre d'un composant. <b>Redimensionner</b> : le coin en bas à droite.</li>
+  <li>Sur la barre de titre : <b>⚙</b> réglages du composant, <b>⤒</b> premier plan, <b>↑</b> monter d'un cran, <b>↓</b> descendre d'un cran, <b>⤓</b> arrière-plan, <b>⧉</b> dupliquer, <b>✕</b> retirer.</li>
+  <li>Une <b>disposition</b> remplace tous les composants de la tuile : touchez-la deux fois pour confirmer. Salle de crise SOC, Pentest Active Directory, Film des années 90, Mur de surveillance, ou Un seul terminal pour repartir de zéro.</li>
+</ul>
+<p>Hors édition, rien ne bouge sous le doigt. Une tuile créée avec la version 1.189 retrouve automatiquement l'équivalent de son ancien contenu.</p>
+
+<h4>Les composants</h4>
+<ul>
+  <li><b>Terminaux et code</b> : Terminal (bash, PowerShell, Azure, Kali, Python), Code qui s'écrit (Python, PowerShell, C, Terraform, SQL, JS, Go, Rust), Hexdump.</li>
+  <li><b>Réseau</b> : Wireshark (filtre par protocole), tcpdump, Nmap, Shodan, Aircrack-ng, Topologie réseau.</li>
+  <li><b>Attaque (imitations)</b> : Metasploit, Hashcat, Mimikatz / Rubeus, BloodHound (chemin d'attaque Active Directory), Burp Suite, Cassage de mot de passe.</li>
+  <li><b>Défense et supervision</b> : SIEM / Splunk (criticité minimale), Snort / Suricata, Flux de CVE, Moniteur système, htop.</li>
+  <li><b>Visuels</b> : Logiciel à titre ASCII, Texte ASCII art (votre texte), Pluie de caractères, Carte du monde, Radar, Spectre radio (SDR), Globe et satellites, Horloges du monde, Compte à rebours.</li>
+</ul>
+<p><b>Réglages d'un composant</b> (bouton ⚙) : <b>Titre de la fenêtre</b> (automatique si vide) ; <b>Contenu</b> <i>Animé</i> ou <i>Statique</i> — figé, tiré au hasard et renouvelé à chaque affichage de la tuile ; <b>Vitesse</b> Lente, Normale ou Vive — toujours modérée : au plus quelques lignes ou une trentaine de caractères par seconde ; <b>Couleur</b> : celle de la tuile, l'accent du thème, une des six palettes ou une couleur choisie ; <b>Toujours au premier plan</b> : jamais recouvert par un autre composant ; puis les <b>options propres</b> au composant (langage du code, protocole Wireshark, type de hachage Hashcat, outil Mimikatz ou Rubeus, groupe visé par BloodHound, criticité minimale du SIEM, texte ASCII, villes des horloges, durée du compte à rebours…).</p>
 
 <h4>Hacker typer</h4>
-<p>Le petit bouton clavier en bas à droite de la tuile (visible au survol) ouvre une fenêtre plein écran. Tapez n'importe quoi : chaque touche fait apparaître plusieurs caractères d'un vrai-faux programme, et l'on a l'air de coder à toute vitesse. Sur écran tactile, chaque toucher fait de même. <b>Alt trois fois</b> : « ACCESS GRANTED » ; <b>Verr. Maj trois fois</b> : « ACCESS DENIED » ; <b>Échap</b> ou la croix : quitter.</p>
+<p>Le petit bouton clavier en bas à droite de la tuile (hors édition, visible au survol) ouvre une fenêtre plein écran : chaque touche — ou chaque toucher — fait apparaître du code, comme si vous tapiez à toute vitesse. <b>Alt trois fois</b> : « ACCESS GRANTED » ; <b>Verr. Maj trois fois</b> : « ACCESS DENIED » ; <b>Échap</b> ou la croix : quitter.</p>
 
 <h4>En écran de veille</h4>
-<p>Le même écran peut servir d'écran de veille (Réglages → Écran de veille / Diaporama) : sur une plage horaire, ou quand PiBoard est délaissé, par exemple pendant que vous travaillez sur un autre écran.</p>
+<p>L'écran de veille « Écran de hacker » reprend la composition, le fond, les couleurs et les messages d'une tuile Écran de hacker (Réglages → Écran de veille / Diaporama).</p>
 
 <h4>Options</h4>
-<p class="help-sub">Dans l'ordre de la fenêtre de réglages de la tuile, avec les libellés exacts.</p>
-<div class="help-opt"><span class="help-opt-name">Contenu</span><span class="help-opt-desc">Tout mélangé (fenêtres qui se chevauchent sur une pluie de caractères discrète), Terminal seul, Code qui défile, Pluie de caractères, Carte du monde / traçage, Radar et oscilloscope, ou Gros messages ASCII.</span></div>
-<div class="help-opt"><span class="help-opt-name">Couleurs</span><span class="help-opt-desc">Vert phosphore, Ambre, Cyan (film de SF), Rouge alerte, Violet, Blanc, ou la couleur d'accent du thème.</span></div>
-<div class="help-opt"><span class="help-opt-name">Intensité</span><span class="help-opt-desc">Calme (3 fenêtres, frappe lente), Normale (5) ou Frénétique (8, tout va très vite).</span></div>
-<div class="help-opt"><span class="help-opt-name">Gros messages de temps en temps (ACCESS GRANTED…)</span><span class="help-opt-desc">En contenu « Tout mélangé » seulement.</span></div>
+<p class="help-sub">Dans l'ordre de la fenêtre de réglages de la tuile, avec les libellés exacts. Les composants se règlent, eux, dans la tuile en mode édition.</p>
+<p class="help-opt-group">Apparence</p>
+<div class="help-opt"><span class="help-opt-name">Couleur de la tuile</span><span class="help-opt-desc">Vert phosphore, Ambre, Cyan, Rouge alerte, Violet, Blanc ou l'accent du thème : couleur des composants réglés sur « Couleur de la tuile » et des fenêtres de composition.</span></div>
+<div class="help-opt"><span class="help-opt-name">Fond</span><span class="help-opt-desc">Pluie de caractères (Matrix), Grille hexagonale, Circuits imprimés, Champ d'étoiles, Carte du monde estompée, Dégradé ou Noir uni. Les fonds animés bougent lentement.</span></div>
+<p class="help-opt-group">Messages</p>
+<div class="help-opt"><span class="help-opt-name">Messages de temps en temps (ACCESS GRANTED…)</span><span class="help-opt-desc">Un gros message en lettres de blocs qui clignote au milieu de la tuile.</span></div>
+<div class="help-opt"><span class="help-opt-name">Un message toutes les</span><span class="help-opt-desc">De 1 à 30 minutes, avec un peu de hasard (entre 70 et 130 % du délai).</span></div>
+<div class="help-opt"><span class="help-opt-name">Durée d'affichage d'un message</span><span class="help-opt-desc">De 2 à 8 secondes.</span></div>
+<div class="help-opt"><span class="help-opt-name">ACCESS GRANTED</span><span class="help-opt-desc">Message proposé (coché par défaut).</span></div>
+<div class="help-opt"><span class="help-opt-name">ACCESS DENIED</span><span class="help-opt-desc">Message proposé (coché par défaut).</span></div>
+<div class="help-opt"><span class="help-opt-name">ROOT ACCESS</span><span class="help-opt-desc">Message proposé (coché par défaut).</span></div>
+<div class="help-opt"><span class="help-opt-name">INTRUSION</span><span class="help-opt-desc">Message proposé (coché par défaut).</span></div>
+<div class="help-opt"><span class="help-opt-name">SYSTEM BREACH</span><span class="help-opt-desc">Message proposé (coché par défaut).</span></div>
+<div class="help-opt"><span class="help-opt-name">FIREWALL DOWN</span><span class="help-opt-desc">Message proposé (coché par défaut).</span></div>
+<div class="help-opt"><span class="help-opt-name">TRACE DETECTED</span><span class="help-opt-desc">Message proposé (coché par défaut).</span></div>
+<div class="help-opt"><span class="help-opt-name">UPLOAD COMPLETE</span><span class="help-opt-desc">Message proposé (coché par défaut).</span></div>
+<div class="help-opt"><span class="help-opt-name">LOCKDOWN</span><span class="help-opt-desc">Message proposé (coché par défaut).</span></div>
+<div class="help-opt"><span class="help-opt-name">DECRYPTED</span><span class="help-opt-desc">Message proposé (coché par défaut).</span></div>
+<div class="help-opt"><span class="help-opt-name">Messages personnalisés</span><span class="help-opt-desc">Vos propres messages, séparés par des virgules (22 caractères au plus chacun), ajoutés à ceux cochés.</span></div>
+<div class="help-opt"><span class="help-opt-name">Alerte rouge sur les messages d'alarme</span><span class="help-opt-desc">ACCESS DENIED, INTRUSION, SYSTEM BREACH, TRACE DETECTED, LOCKDOWN : les bordures de tous les composants clignotent en rouge le temps du message.</span></div>
+<p class="help-opt-group">Autres</p>
 <div class="help-opt"><span class="help-opt-name">Sons (bips, frappe)</span><span class="help-opt-desc">Coupés par défaut. Le navigateur peut attendre un premier clic sur la page avant d'autoriser le son.</span></div>
 <div class="help-opt"><span class="help-opt-name">Bouton « hacker typer » sur la tuile</span><span class="help-opt-desc">Affiche le petit bouton clavier.</span></div>
 <p class="help-opt-group">Autres possibilités</p>
-<div class="help-opt"><span class="help-opt-name">Économie</span><span class="help-opt-desc">L'animation s'arrête quand la tuile n'est pas visible (autre page, onglet caché) et ralentit nettement quand le système demande de réduire les animations.</span></div>
+<div class="help-opt"><span class="help-opt-name">Économie</span><span class="help-opt-desc">L'animation s'arrête quand la tuile n'est pas visible (autre page, onglet caché) et passe en vitesse lente quand le système demande de réduire les animations.</span></div>
 `,
         en: `
 <span class="help-size">Size: 6×5 by default, from 2×2 to 12×16</span>
 
 <h4>Goal</h4>
-<p>Put on a show, like in the movies: a screen busy by itself with terminals, code and mysterious software. Use one large tile, or several side by side with different contents for a wall of screens.</p>
+<p>Put on a show, like in the movies: a screen full of hacker-tool windows busy by themselves. You choose the windows — the <b>components</b> —, their size, place, colour and content.</p>
 <p><b>What the tile can do:</b></p>
 <ul>
-  <li><b>Terminal windows</b> opening, overlapping, coming to the front and closing, each with its title bar.</li>
-  <li><b>Believable commands</b> typed character by character: PowerShell and Active Directory, Azure CLI, Python, bash, nmap, hashcat, kubectl…</li>
-  <li><b>Code typing itself</b> with line numbers and highlighted keywords (Python, PowerShell, C, Terraform, SQL, Go, Rust…).</li>
-  <li><b>Software with ASCII-art titles</b> (CRYPTOBREAKER, NEURAL TRACE…) with progress bars, password cracking, system monitor, hexdump.</li>
-  <li><b>World map</b> with links between cities, <b>radar</b>, oscilloscope and spectrum, <b>character rain</b>.</li>
-  <li><b>Big flashing messages</b>: ACCESS GRANTED, ACCESS DENIED, SYSTEM BREACH…</li>
-  <li><b>Hacker typer</b>: a full-screen window where every key you hit makes code appear.</li>
+  <li><b>29 components</b>, including imitations of well-known cyber tools (Wireshark, Nmap, Metasploit, Hashcat, BloodHound, Mimikatz, Splunk, Snort, Shodan, Aircrack-ng, htop…).</li>
+  <li><b>Free</b> placement on a fine 48 × 48 grid, with or without snapping; components may <b>overlap</b>.</li>
+  <li>The same component can be placed <b>several times</b>: each copy looks slightly different (hue, border, title, data).</li>
+  <li>For each component: <b>animated</b> or <b>static</b> content, speed, colour, title, "always on top" and its own options.</li>
+  <li>Choice of <b>backgrounds</b>, ready-made <b>layouts</b>, timed <b>messages</b> (ACCESS GRANTED…) with red alert, and a <b>hacker typer</b>.</li>
 </ul>
-<p><b>Everything is made up.</b> Nothing from the machine running PiBoard is read or shown: IP addresses come from documentation ranges or random private ranges, domains end in ".example", servers and accounts are fictitious, and no command is ever run — they are only text.</p>
+<p><b>Everything is made up.</b> No tool is actually run and nothing from the machine is read: IP addresses come from documentation ranges or random private ranges, domains end in ".example", servers, accounts, passwords and hashes are fictitious. The texts you type (Nmap target, Shodan query…) are only displayed.</p>
+
+<h4>Composing the screen</h4>
+<p>Switch the board to <b>edit mode</b>. A bar appears at the bottom left of the tile: <b>＋ Component</b> opens the list of components by family, <b>▦ Layouts</b> offers ready-made screens, and <b>Snap</b> aligns components on the grid (untick to place them to a quarter of a cell). The 48 × 48 grid shows in the background while editing.</p>
+<ul>
+  <li><b>Move</b>: grab a component's title bar. <b>Resize</b>: the bottom-right corner.</li>
+  <li>On the title bar: <b>⚙</b> component settings, <b>⤒</b> bring to front, <b>↑</b> bring forward, <b>↓</b> send backward, <b>⤓</b> send to back, <b>⧉</b> duplicate, <b>✕</b> remove.</li>
+  <li>A <b>layout</b> replaces every component of the tile: tap it twice to confirm. SOC war room, Active Directory pentest, 90s movie, Surveillance wall, or Single terminal to start from scratch.</li>
+</ul>
+<p>Outside edit mode nothing moves under your finger. A tile created with version 1.189 automatically gets the equivalent of its former content.</p>
+
+<h4>The components</h4>
+<ul>
+  <li><b>Terminals and code</b>: Terminal (bash, PowerShell, Azure, Kali, Python), Code typing itself (Python, PowerShell, C, Terraform, SQL, JS, Go, Rust), Hexdump.</li>
+  <li><b>Network</b>: Wireshark (filter by protocol), tcpdump, Nmap, Shodan, Aircrack-ng, Network topology.</li>
+  <li><b>Offensive (imitations)</b>: Metasploit, Hashcat, Mimikatz / Rubeus, BloodHound (Active Directory attack path), Burp Suite, Password cracker.</li>
+  <li><b>Defence and monitoring</b>: SIEM / Splunk (minimum severity), Snort / Suricata, CVE feed, System monitor, htop.</li>
+  <li><b>Visuals</b>: ASCII-titled app, ASCII art text (your text), Character rain, World map, Radar, Radio spectrum (SDR), Globe and satellites, World clocks, Countdown.</li>
+</ul>
+<p><b>Component settings</b> (⚙ button): <b>Window title</b> (automatic if empty); <b>Content</b> <i>Animated</i> or <i>Static</i> — frozen, drawn at random and renewed at each display of the tile; <b>Speed</b> Slow, Normal or Brisk — always moderate: a few lines or about thirty characters a second at most; <b>Colour</b>: the tile's, the theme accent, one of six palettes or a chosen colour; <b>Always on top</b>: never covered by another component; then the component's <b>own options</b> (code language, Wireshark protocol, Hashcat hash type, Mimikatz or Rubeus, BloodHound target group, SIEM minimum severity, ASCII text, clock cities, countdown duration…).</p>
 
 <h4>Hacker typer</h4>
-<p>The small keyboard button at the bottom right of the tile (shown on hover) opens a full-screen window. Type anything: every key makes several characters of a fake-but-real-looking program appear, and you look like you are coding at full speed. On a touch screen, every tap does the same. <b>Alt three times</b>: "ACCESS GRANTED"; <b>Caps Lock three times</b>: "ACCESS DENIED"; <b>Esc</b> or the cross: quit.</p>
+<p>The small keyboard button at the bottom right of the tile (outside edit mode, shown on hover) opens a full-screen window: every key — or tap — makes code appear, as if you were typing at full speed. <b>Alt three times</b>: "ACCESS GRANTED"; <b>Caps Lock three times</b>: "ACCESS DENIED"; <b>Esc</b> or the cross: quit.</p>
 
 <h4>As a screen saver</h4>
-<p>The same screen can be used as a screen saver (Settings → Screen saver / Slideshow): on a time slot, or when PiBoard is left alone, for example while you work on another screen.</p>
+<p>The "Hacker screen" screen saver reuses the composition, background, colours and messages of a Hacker screen tile (Settings → Screen saver / Slideshow).</p>
 
 <h4>Options</h4>
-<p class="help-sub">In the order of the tile's settings window, with the exact labels.</p>
-<div class="help-opt"><span class="help-opt-name">Content</span><span class="help-opt-desc">Everything mixed (windows overlapping on a faint character rain), Terminal only, Scrolling code, Character rain, World map / trace, Radar and oscilloscope, or Big ASCII messages.</span></div>
-<div class="help-opt"><span class="help-opt-name">Colours</span><span class="help-opt-desc">Phosphor green, Amber, Cyan (sci-fi movie), Alert red, Purple, White, or the theme accent colour.</span></div>
-<div class="help-opt"><span class="help-opt-name">Intensity</span><span class="help-opt-desc">Calm (3 windows, slow typing), Normal (5) or Frantic (8, everything very fast).</span></div>
-<div class="help-opt"><span class="help-opt-name">Big messages from time to time (ACCESS GRANTED…)</span><span class="help-opt-desc">"Everything mixed" content only.</span></div>
+<p class="help-sub">In the order of the tile's settings window, with the exact labels. Components themselves are set up in the tile, in edit mode.</p>
+<p class="help-opt-group">Appearance</p>
+<div class="help-opt"><span class="help-opt-name">Tile colour</span><span class="help-opt-desc">Phosphor green, Amber, Cyan, Alert red, Purple, White or the theme accent: colour of the components set to "Tile colour" and of the composition windows.</span></div>
+<div class="help-opt"><span class="help-opt-name">Background</span><span class="help-opt-desc">Character rain (Matrix), Hexagonal grid, Circuit board, Star field, Faded world map, Gradient or Plain black. Animated backgrounds move slowly.</span></div>
+<p class="help-opt-group">Messages</p>
+<div class="help-opt"><span class="help-opt-name">Messages from time to time (ACCESS GRANTED…)</span><span class="help-opt-desc">A big flashing message in block letters in the middle of the tile.</span></div>
+<div class="help-opt"><span class="help-opt-name">One message every</span><span class="help-opt-desc">From 1 to 30 minutes, with some randomness (70 to 130% of the delay).</span></div>
+<div class="help-opt"><span class="help-opt-name">Message display time</span><span class="help-opt-desc">From 2 to 8 seconds.</span></div>
+<div class="help-opt"><span class="help-opt-name">ACCESS GRANTED</span><span class="help-opt-desc">Offered message (ticked by default).</span></div>
+<div class="help-opt"><span class="help-opt-name">ACCESS DENIED</span><span class="help-opt-desc">Offered message (ticked by default).</span></div>
+<div class="help-opt"><span class="help-opt-name">ROOT ACCESS</span><span class="help-opt-desc">Offered message (ticked by default).</span></div>
+<div class="help-opt"><span class="help-opt-name">INTRUSION</span><span class="help-opt-desc">Offered message (ticked by default).</span></div>
+<div class="help-opt"><span class="help-opt-name">SYSTEM BREACH</span><span class="help-opt-desc">Offered message (ticked by default).</span></div>
+<div class="help-opt"><span class="help-opt-name">FIREWALL DOWN</span><span class="help-opt-desc">Offered message (ticked by default).</span></div>
+<div class="help-opt"><span class="help-opt-name">TRACE DETECTED</span><span class="help-opt-desc">Offered message (ticked by default).</span></div>
+<div class="help-opt"><span class="help-opt-name">UPLOAD COMPLETE</span><span class="help-opt-desc">Offered message (ticked by default).</span></div>
+<div class="help-opt"><span class="help-opt-name">LOCKDOWN</span><span class="help-opt-desc">Offered message (ticked by default).</span></div>
+<div class="help-opt"><span class="help-opt-name">DECRYPTED</span><span class="help-opt-desc">Offered message (ticked by default).</span></div>
+<div class="help-opt"><span class="help-opt-name">Custom messages</span><span class="help-opt-desc">Your own messages, comma-separated (22 characters at most each), added to the ticked ones.</span></div>
+<div class="help-opt"><span class="help-opt-name">Red alert on alarm messages</span><span class="help-opt-desc">ACCESS DENIED, INTRUSION, SYSTEM BREACH, TRACE DETECTED, LOCKDOWN: every component's border flashes red while the message shows.</span></div>
+<p class="help-opt-group">Other</p>
 <div class="help-opt"><span class="help-opt-name">Sounds (beeps, typing)</span><span class="help-opt-desc">Off by default. The browser may wait for a first click on the page before allowing sound.</span></div>
 <div class="help-opt"><span class="help-opt-name">"Hacker typer" button on the tile</span><span class="help-opt-desc">Shows the small keyboard button.</span></div>
 <p class="help-opt-group">Other possibilities</p>
-<div class="help-opt"><span class="help-opt-name">Economy</span><span class="help-opt-desc">The animation stops when the tile is not visible (another page, hidden tab) and slows down markedly when the system asks to reduce motion.</span></div>
+<div class="help-opt"><span class="help-opt-name">Economy</span><span class="help-opt-desc">The animation stops when the tile is not visible (another page, hidden tab) and switches to slow speed when the system asks to reduce motion.</span></div>
 `
       }
     },
