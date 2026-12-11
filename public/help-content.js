@@ -2116,7 +2116,7 @@ Franceinfo".</span></div>
 <p><b>Tout est inventé.</b> Aucun outil n'est réellement lancé et rien de la machine n'est lu : les adresses IP viennent des plages réservées à la documentation ou de plages privées tirées au hasard, les domaines sont en « .example », les serveurs, comptes, mots de passe et hachages sont fictifs. Les textes que vous saisissez (cible Nmap, recherche Shodan…) ne sont qu'affichés.</p>
 
 <h4>Composer l'écran</h4>
-<p>Passez le tableau en <b>mode édition</b>. En bas à gauche de la tuile apparaît une barre : <b>＋ Composant</b> ouvre la liste des composants par familles, <b>▦ Dispositions</b> propose des écrans tout faits, et <b>Aimanter</b> cale les composants sur la grille (décochez pour les placer au quart de case près). La grille de 48 × 48 cases s'affiche en fond pendant l'édition.</p>
+<p>Les composants ne se règlent pas dans la fenêtre de réglages de la tuile, mais <b>directement dans la tuile</b>. Passez le tableau en <b>mode édition</b> : en édition, toucher la tuile n'ouvre plus ses réglages (utilisez son bouton ⚙). En bas à gauche de la tuile apparaît une barre : <b>＋ Composant</b> ouvre la liste des composants par familles, <b>▦ Dispositions</b> propose des écrans tout faits, et <b>Aimanter</b> cale les composants sur la grille (décochez pour les placer au quart de case près). La grille de 48 × 48 cases s'affiche en fond pendant l'édition.</p>
 <ul>
   <li><b>Déplacer</b> : saisissez la barre de titre d'un composant. <b>Redimensionner</b> : le coin en bas à droite.</li>
   <li>Sur la barre de titre : <b>⚙</b> réglages du composant, <b>⤒</b> premier plan, <b>↑</b> monter d'un cran, <b>↓</b> descendre d'un cran, <b>⤓</b> arrière-plan, <b>⧉</b> dupliquer, <b>✕</b> retirer.</li>
@@ -2126,7 +2126,7 @@ Franceinfo".</span></div>
 
 <h4>Les composants</h4>
 <ul>
-  <li><b>Terminaux et code</b> : Terminal (bash, PowerShell, Azure, Kali, Python), Code qui s'écrit (Python, PowerShell, C, Terraform, SQL, JS, Go, Rust), Hexdump.</li>
+  <li><b>Terminaux et code</b> : Terminal (Kali — Nmap, NetExec, ffuf, John, sqlmap… —, bash, Python, Azure, PowerShell), Code qui s'écrit, au choix en Python, Bash, C, Go, Rust, Ruby (module Metasploit), Lua (script Nmap), assembleur x86-64, PowerShell, JavaScript ou SQL — des scripts de reconnaissance et d'audit de style pentest ; en « Mélange », PowerShell reste rare, Hexdump.</li>
   <li><b>Réseau</b> : Wireshark (filtre par protocole), tcpdump, Nmap, Shodan, Aircrack-ng, Topologie réseau.</li>
   <li><b>Attaque (imitations)</b> : Metasploit, Hashcat, Mimikatz / Rubeus, BloodHound (chemin d'attaque Active Directory), Burp Suite, Cassage de mot de passe.</li>
   <li><b>Défense et supervision</b> : SIEM / Splunk (criticité minimale), Snort / Suricata, Flux de CVE, Moniteur système, htop.</li>
@@ -2138,7 +2138,7 @@ Franceinfo".</span></div>
 <p>Le petit bouton clavier en bas à droite de la tuile (hors édition, visible au survol) ouvre une fenêtre plein écran : chaque touche — ou chaque toucher — fait apparaître du code, comme si vous tapiez à toute vitesse. <b>Alt trois fois</b> : « ACCESS GRANTED » ; <b>Verr. Maj trois fois</b> : « ACCESS DENIED » ; <b>Échap</b> ou la croix : quitter.</p>
 
 <h4>En écran de veille</h4>
-<p>L'écran de veille « Écran de hacker » reprend la composition, le fond, les couleurs et les messages d'une tuile Écran de hacker (Réglages → Écran de veille / Diaporama).</p>
+<p>L'écran de veille « Écran de hacker » reprend la composition, le fond, les couleurs et les messages d'une tuile Écran de hacker : celle choisie dans Réglages → Écran de veille / Diaporama, sinon celle où « Composition utilisée par l'écran de veille » est cochée, sinon la première.</p>
 
 <h4>Options</h4>
 <p class="help-sub">Dans l'ordre de la fenêtre de réglages de la tuile, avec les libellés exacts. Les composants se règlent, eux, dans la tuile en mode édition.</p>
@@ -2164,6 +2164,7 @@ Franceinfo".</span></div>
 <p class="help-opt-group">Autres</p>
 <div class="help-opt"><span class="help-opt-name">Sons (bips, frappe)</span><span class="help-opt-desc">Coupés par défaut. Le navigateur peut attendre un premier clic sur la page avant d'autoriser le son.</span></div>
 <div class="help-opt"><span class="help-opt-name">Bouton « hacker typer » sur la tuile</span><span class="help-opt-desc">Affiche le petit bouton clavier.</span></div>
+<div class="help-opt"><span class="help-opt-name">Composition utilisée par l'écran de veille</span><span class="help-opt-desc">Désigne cette tuile pour l'écran de veille « Écran de hacker », quand aucune tuile précise n'est choisie dans les réglages de veille.</span></div>
 <p class="help-opt-group">Autres possibilités</p>
 <div class="help-opt"><span class="help-opt-name">Économie</span><span class="help-opt-desc">L'animation s'arrête quand la tuile n'est pas visible (autre page, onglet caché) et passe en vitesse lente quand le système demande de réduire les animations.</span></div>
 `,
@@ -2183,7 +2184,7 @@ Franceinfo".</span></div>
 <p><b>Everything is made up.</b> No tool is actually run and nothing from the machine is read: IP addresses come from documentation ranges or random private ranges, domains end in ".example", servers, accounts, passwords and hashes are fictitious. The texts you type (Nmap target, Shodan query…) are only displayed.</p>
 
 <h4>Composing the screen</h4>
-<p>Switch the board to <b>edit mode</b>. A bar appears at the bottom left of the tile: <b>＋ Component</b> opens the list of components by family, <b>▦ Layouts</b> offers ready-made screens, and <b>Snap</b> aligns components on the grid (untick to place them to a quarter of a cell). The 48 × 48 grid shows in the background while editing.</p>
+<p>Components are not set in the tile's settings window but <b>right in the tile</b>. Switch the board to <b>edit mode</b>: while editing, tapping the tile no longer opens its settings (use its ⚙ button). A bar appears at the bottom left of the tile: <b>＋ Component</b> opens the list of components by family, <b>▦ Layouts</b> offers ready-made screens, and <b>Snap</b> aligns components on the grid (untick to place them to a quarter of a cell). The 48 × 48 grid shows in the background while editing.</p>
 <ul>
   <li><b>Move</b>: grab a component's title bar. <b>Resize</b>: the bottom-right corner.</li>
   <li>On the title bar: <b>⚙</b> component settings, <b>⤒</b> bring to front, <b>↑</b> bring forward, <b>↓</b> send backward, <b>⤓</b> send to back, <b>⧉</b> duplicate, <b>✕</b> remove.</li>
@@ -2193,7 +2194,7 @@ Franceinfo".</span></div>
 
 <h4>The components</h4>
 <ul>
-  <li><b>Terminals and code</b>: Terminal (bash, PowerShell, Azure, Kali, Python), Code typing itself (Python, PowerShell, C, Terraform, SQL, JS, Go, Rust), Hexdump.</li>
+  <li><b>Terminals and code</b>: Terminal (Kali — Nmap, NetExec, ffuf, John, sqlmap… —, bash, Python, Azure, PowerShell), Code typing itself, in Python, Bash, C, Go, Rust, Ruby (Metasploit module), Lua (Nmap script), x86-64 assembly, PowerShell, JavaScript or SQL — pentest-style recon and audit scripts; in "Mix", PowerShell stays rare, Hexdump.</li>
   <li><b>Network</b>: Wireshark (filter by protocol), tcpdump, Nmap, Shodan, Aircrack-ng, Network topology.</li>
   <li><b>Offensive (imitations)</b>: Metasploit, Hashcat, Mimikatz / Rubeus, BloodHound (Active Directory attack path), Burp Suite, Password cracker.</li>
   <li><b>Defence and monitoring</b>: SIEM / Splunk (minimum severity), Snort / Suricata, CVE feed, System monitor, htop.</li>
@@ -2205,7 +2206,7 @@ Franceinfo".</span></div>
 <p>The small keyboard button at the bottom right of the tile (outside edit mode, shown on hover) opens a full-screen window: every key — or tap — makes code appear, as if you were typing at full speed. <b>Alt three times</b>: "ACCESS GRANTED"; <b>Caps Lock three times</b>: "ACCESS DENIED"; <b>Esc</b> or the cross: quit.</p>
 
 <h4>As a screen saver</h4>
-<p>The "Hacker screen" screen saver reuses the composition, background, colours and messages of a Hacker screen tile (Settings → Screen saver / Slideshow).</p>
+<p>The "Hacker screen" screen saver reuses the composition, background, colours and messages of a Hacker screen tile: the one chosen in Settings → Screen saver / Slideshow, otherwise the one with "Composition used by the screen saver" ticked, otherwise the first.</p>
 
 <h4>Options</h4>
 <p class="help-sub">In the order of the tile's settings window, with the exact labels. Components themselves are set up in the tile, in edit mode.</p>
@@ -2231,6 +2232,7 @@ Franceinfo".</span></div>
 <p class="help-opt-group">Other</p>
 <div class="help-opt"><span class="help-opt-name">Sounds (beeps, typing)</span><span class="help-opt-desc">Off by default. The browser may wait for a first click on the page before allowing sound.</span></div>
 <div class="help-opt"><span class="help-opt-name">"Hacker typer" button on the tile</span><span class="help-opt-desc">Shows the small keyboard button.</span></div>
+<div class="help-opt"><span class="help-opt-name">Composition used by the screen saver</span><span class="help-opt-desc">Marks this tile for the "Hacker screen" screen saver, when no specific tile is chosen in the saver settings.</span></div>
 <p class="help-opt-group">Other possibilities</p>
 <div class="help-opt"><span class="help-opt-name">Economy</span><span class="help-opt-desc">The animation stops when the tile is not visible (another page, hidden tab) and switches to slow speed when the system asks to reduce motion.</span></div>
 `

@@ -317,3 +317,22 @@ const ptr = (el, type, x, y) => (el === window ? window : el).dispatchEvent(new 
   console.log("  OK");
   console.log("hacker.test.js : OK");
 })().catch((e) => { console.error(e); process.exit(1); });
+
+// 1.190.1 -- regression: en edition PiBoard rend .tile-body inerte ; la tuile
+// doit rendre ses composants et sa barre sensibles au pointeur, et ne pas
+// ouvrir ses reglages a chaque appui.
+{
+  const fs = require("fs"), path = require("path");
+  const css = fs.readFileSync(path.join(__dirname, "../public/widgets/hacker/widget.css"), "utf8");
+  const man = JSON.parse(fs.readFileSync(path.join(__dirname, "../public/widgets/hacker/manifest.json"), "utf8"));
+  const ok = (c, m) => { if (!c) { console.error("  FAIL " + m); process.exitCode = 1; } else console.log("  OK   " + m); };
+  console.log("== 1.190.1 : edition utilisable sous body.editing ==");
+  ok(/body\.editing[^{]*\.phk-win[^{]*\{[^}]*pointer-events:\s*auto/.test(css), "composants sensibles au pointeur en edition");
+  ok(/body\.editing[^{]*\.phk-toolbar[^{]*\{[^}]*pointer-events:\s*auto/.test(css) || /\.phk-toolbar,[\s\S]{0,200}pointer-events:\s*auto/.test(css), "barre de composition sensible au pointeur");
+  ok(man.editTapOpensSettings === false, "un appui en edition n'ouvre pas les reglages");
+  const C = global.window && global.window.PiBoardHackerCorpus;
+  if (C && C.CODE) {
+    ok(C.CODE.filter((x) => x.lang === "powershell").length <= 1, "PowerShell minoritaire dans le code");
+    ok(new Set(C.CODE.map((x) => x.lang)).size >= 10, "au moins 10 langages de code");
+  }
+}

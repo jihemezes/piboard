@@ -1,6 +1,6 @@
 /* ============================================================
    PiBoard - app.js
-   Version 1.190.0
+   Version 1.190.1
 
    Coeur du tableau de bord :
      - grille Gridstack (12 colonnes) et persistance serveur, plus un
@@ -11045,7 +11045,7 @@
 
   function hackerSaverSettings(ss) {
     const list = hackerTiles();
-    const pickTile = list.find((x) => x.id === ss.hackerTile) || list[0];
+    const pickTile = list.find((x) => x.id === ss.hackerTile) || list.find((x) => x.settings && x.settings.saverUse) || list[0];
     // Copie : la veille ne doit jamais modifier la tuile / copy: never alters the tile.
     const base = pickTile ? JSON.parse(JSON.stringify(pickTile.settings)) : {};
     return Object.assign(base, { typerButton: false, __screensaver: true });

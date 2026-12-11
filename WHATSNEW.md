@@ -32,6 +32,20 @@
 
 # Nouveautes / What's new
 
+## 1.190.1
+
+**Écran de hacker : la composition fonctionne**
+
+En mode édition, les composants se déplacent, se redimensionnent et se règlent enfin, et la barre « ＋ Composant »
+répond. Le code affiché ressemble davantage à du pentest, en 11 langages au choix.
+
+---
+
+**Hacker screen: composing works**
+
+In edit mode, components can now be moved, resized and set up, and the "＋ Component" bar responds. The displayed
+code looks more like pentesting, in 11 languages of your choice.
+
 ## 1.190.0
 
 **Écran de hacker : composez votre propre écran**

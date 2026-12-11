@@ -232,3 +232,17 @@
 .pw-hacker.phk-alarm .phk-win { border-color: #ff3b3b !important; animation: phk-alarm 0.9s steps(1) infinite; }
 @keyframes phk-alarm { 50% { box-shadow: 0 0 22px #ff3b3b; } }
 @media (prefers-reduced-motion: reduce) { .pw-hacker.phk-alarm .phk-win, .pw-hacker .phk-sev-critical, .pw-hacker .phk-blinkslow { animation: none; } }
+
+/* 1.190.1 -- En édition, PiBoard rend le contenu des tuiles inerte
+   (body.editing .tile-body { pointer-events:none }). Les composants, leurs
+   outils et la barre de composition sont l'outil d'édition de cette tuile :
+   ils doivent recevoir le pointeur, sinon le clic traverse et ouvre les
+   réglages de la tuile.
+   While editing, PiBoard makes tile content inert; components, their tools
+   and the composition toolbar must receive the pointer. */
+body.editing .pw-hacker.phk-editing .phk-win,
+body.editing .pw-hacker.phk-editing .phk-toolbar,
+body.editing .pw-hacker.phk-editing .phk-tools,
+body.editing .pw-hacker.phk-editing .phk-resize { pointer-events: auto; }
+body.editing .pw-hacker.phk-editing .phk-bar { cursor: move; touch-action: none; }
+body.editing .tile-body:has(.pw-hacker.phk-editing) { opacity: 1; }

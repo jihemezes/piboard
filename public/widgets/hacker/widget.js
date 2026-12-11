@@ -127,6 +127,16 @@
       out: [`Warning: Permanently added '${ip()}' (ED25519) to the list of known hosts.`, `[tunnel] 127.0.0.1:3389 -> ${pick(HOSTS)}:3389 established`] }),
     () => ({ prompt: "root@kali:~# ", cmd: `curl -sk https://${pick(WORDS)}.${DOMAIN}/api/v2/${pick(["users", "tokens", "config"])} -H "Authorization: Bearer ${hex(24)}"`,
       out: [`{"status":"ok","count":${rnd(999)},"next":"${hex(16)}"}`] }),
+    () => ({ prompt: "root@kali:~# ", cmd: `nxc smb ${ip().replace(/\d+$/, "0")}/24 -u ${pick(USERS)} -p '${pick(WORDS)}${rnd(99)}!' --shares`,
+      out: Array.from({ length: 3 + rnd(3) }, () => `SMB  ${ip().padEnd(15)} 445  ${pick(HOSTS).padEnd(12)} ${pick(["[+] " + DOMAIN.toUpperCase() + "\\" + pick(USERS), "[*] Windows Server 2022 (signing:True)", "ADMIN$  READ", "SYSVOL  READ", "Backups READ,WRITE"])}`) }),
+    () => ({ prompt: "root@kali:~# ", cmd: `ffuf -u https://${pick(WORDS)}.${DOMAIN}/FUZZ -w raft-medium-directories.txt -mc 200,301,403`,
+      out: Array.from({ length: 4 + rnd(3) }, () => `${pick(["admin", "backup", "api", ".git", "uploads", "debug", "internal", "old"]).padEnd(12)} [Status: ${pick(["200", "301", "403"])}, Size: ${rnd(9000)}, Words: ${rnd(900)}]`) }),
+    () => ({ prompt: "root@kali:~# ", cmd: `john --wordlist=rockyou.txt --format=NT ntds.hashes`,
+      out: [`Loaded ${50 + rnd(400)} password hashes with no different salts (NT [MD4 256/256 AVX2 8x3])`, ...Array.from({ length: 2 + rnd(3) }, () => `${(pick(WORDS) + rnd(99) + "!").padEnd(18)} (${pick(USERS)})`), `${rnd(9)}g 0:00:0${rnd(9)}:${10 + rnd(49)} DONE`] }),
+    () => ({ prompt: "root@kali:~# ", cmd: `sqlmap -u "https://shop.${DOMAIN}/item?id=7" --batch --dbs`,
+      out: ["[INFO] testing connection to the target URL", "[INFO] GET parameter 'id' appears to be 'MySQL >= 5.0.12 AND time-based blind' injectable", "available databases [3]:", "[*] information_schema", "[*] shop", "[*] " + pick(WORDS)] }),
+    () => ({ prompt: "root@kali:~# ", cmd: `gobuster dns -d ${DOMAIN} -w subdomains-top1million-5000.txt -q`,
+      out: Array.from({ length: 4 }, () => `Found: ${pick(["vpn", "mail", "dev", "staging", "jenkins", "gitlab", "sso", "intranet"])}.${DOMAIN}`) }),
     () => ({ prompt: ">>> ", cmd: `hashlib.sha256(b"${pick(WORDS)}-${rnd(9999)}").hexdigest()`, out: [`'${SHA()}'`] }),
     () => ({ prompt: "$ ", cmd: `python3 exploit.py --target ${ip()} --port ${port()} --payload reverse_tcp`,
       out: ["[*] Generating shellcode... " + (200 + rnd(800)) + " bytes", `[*] Sending stage (${rnd(90000) + 10000} bytes) to ${ip()}`, `[+] Session ${1 + rnd(9)} opened (${ip()}:${4000 + rnd(999)} -> ${ip()}:${port()})`] }),
@@ -140,116 +150,225 @@
       out: Array.from({ length: 4 }, () => `${new Date().toTimeString().slice(0, 8)} ${pick(HOSTS).toLowerCase()} sshd[${rnd(90000)}]: Failed password for ${pick(USERS)} from ${ip()} port ${40000 + rnd(20000)}`) })
   ];
 
+  /* Extraits de code « pentest » credibles mais inoffensifs : reconnaissance,
+     analyse de sorties d'outils, cassage de hachages sur liste de mots fictive,
+     squelettes de modules. Aucun n'est une attaque fonctionnelle.
+     Credible but harmless "pentest" snippets. */
   const CODE = [
-    `import socket, struct, hashlib
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    { lang: "python", file: "recon.py", src: `#!/usr/bin/env python3
+import asyncio, ipaddress
 
-def handshake(sock, key):
-    nonce = os.urandom(12)
-    sock.sendall(struct.pack(">I", len(nonce)) + nonce)
-    digest = hashlib.blake2b(key + nonce, digest_size=32).digest()
-    return Cipher(algorithms.AES(digest), modes.GCM(nonce)).encryptor()
+PORTS = [21, 22, 80, 88, 135, 389, 443, 445, 1433, 3389, 5985]
 
-for host in targets:
-    with socket.create_connection((host, 443), timeout=3) as s:
-        enc = handshake(s, MASTER_KEY)
-        s.sendall(enc.update(payload) + enc.finalize())`,
-    `$cred = Get-Credential -UserName "CORP\\svc_ghost"
-$dcs = Get-ADDomainController -Filter * | Select-Object -Expand HostName
-foreach ($dc in $dcs) {
-    $s = New-PSSession -ComputerName $dc -Credential $cred
-    Invoke-Command -Session $s -ScriptBlock {
-        Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4624, 4672 } -MaxEvents 50 |
-            Where-Object { $_.Properties[8].Value -eq 10 } |
-            Select-Object TimeCreated, @{n='User';e={$_.Properties[5].Value}}
-    }
-    Remove-PSSession $s
-}`,
-    `#include <stdio.h>
-#include <stdint.h>
+async def probe(host, port, sem):
+    async with sem:
+        try:
+            r, w = await asyncio.wait_for(asyncio.open_connection(host, port), 1.5)
+            banner = (await asyncio.wait_for(r.read(64), 1)).decode(errors="ignore")
+            w.close()
+            print(f"[+] {host}:{port:<5} open  {banner.strip()[:40]}")
+        except Exception:
+            pass
 
-static uint32_t rotl(uint32_t x, int k) { return (x << k) | (x >> (32 - k)); }
+async def main(cidr):
+    sem = asyncio.Semaphore(512)
+    jobs = [probe(str(h), p, sem) for h in ipaddress.ip_network(cidr).hosts() for p in PORTS]
+    await asyncio.gather(*jobs)
 
-void quarter_round(uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d) {
-    *a += *b; *d ^= *a; *d = rotl(*d, 16);
-    *c += *d; *b ^= *c; *b = rotl(*b, 12);
-    *a += *b; *d ^= *a; *d = rotl(*d, 8);
-    *c += *d; *b ^= *c; *b = rotl(*b, 7);
-}
+asyncio.run(main("10.13.37.0/24"))` },
+    { lang: "python", file: "kerberoast_parse.py", src: `from impacket.krb5.asn1 import TGS_REP
+from pyasn1.codec.der import decoder
 
-int main(int argc, char **argv) {
-    uint32_t state[16] = { 0x61707865, 0x3320646e, 0x79622d32, 0x6b206574 };
-    for (int i = 0; i < 10; i++) quarter_round(&state[0], &state[4], &state[8], &state[12]);
-    printf("%08x\\n", state[0]);
-    return 0;
-}`,
-    `resource "azurerm_key_vault" "vault" {
-  name                       = "kv-shadow-\${random_id.suffix.hex}"
-  location                   = azurerm_resource_group.rg.location
-  resource_group_name        = azurerm_resource_group.rg.name
-  tenant_id                  = data.azurerm_client_config.current.tenant_id
-  sku_name                   = "premium"
-  purge_protection_enabled   = true
-  network_acls {
-    default_action = "Deny"
-    bypass         = "AzureServices"
-  }
-}`,
-    `SELECT u.username, u.last_login, r.name AS role
-FROM users u
-JOIN user_roles ur ON ur.user_id = u.id
-JOIN roles r ON r.id = ur.role_id
-WHERE r.privileged = TRUE
-  AND u.last_login > NOW() - INTERVAL '7 days'
-ORDER BY u.last_login DESC
-LIMIT 50;`,
-    `async function exfiltrate(chunks, endpoint) {
-  const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]);
-  for (const [i, chunk] of chunks.entries()) {
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, chunk);
-    await fetch(endpoint + "/" + i, { method: "PUT", body: new Blob([iv, data]) });
-  }
-}`,
-    `#!/usr/bin/env bash
+def to_hashcat(user, realm, spn, rep):
+    tkt = decoder.decode(rep, asn1Spec=TGS_REP())[0]["ticket"]
+    etype = int(tkt["enc-part"]["etype"])
+    cipher = bytes(tkt["enc-part"]["cipher"]).hex()
+    return f"$krb5tgs\${etype}$*{user}\${realm}\${spn}*\${cipher[:32]}\${cipher[32:]}"
+
+for spn in ["MSSQLSvc/sql01.corp.example:1433", "HTTP/intranet.corp.example"]:
+    print("[*] requesting TGS for", spn)
+    print(to_hashcat("svc_sql", "CORP.EXAMPLE", spn, fetch(spn))[:96] + "...")` },
+    { lang: "python", file: "crack.py", src: `import hashlib, itertools, sys
+
+target = "5f4dcc3b5aa765d61d8327deb882cf99"
+rules = [str.lower, str.capitalize, lambda w: w + "2026", lambda w: w + "!"]
+
+with open("wordlist.txt", encoding="latin-1") as fh:
+    for n, word in enumerate(fh, 1):
+        for rule in rules:
+            cand = rule(word.strip())
+            if hashlib.md5(cand.encode()).hexdigest() == target:
+                print(f"\\n[+] cracked after {n} words: {cand}")
+                sys.exit(0)
+        if n % 100000 == 0:
+            print(f"\\r[*] {n:,} words tried", end="")` },
+    { lang: "bash", file: "recon.sh", src: `#!/usr/bin/env bash
 set -euo pipefail
-for subnet in 10.13.{0..7}.0/24; do
-  masscan "$subnet" -p22,443,3389 --rate 5000 -oL "scan_\${subnet//\\//_}.txt" &
-done
-wait
-awk '/open/ {print $4":"$3}' scan_*.txt | sort -u > targets.lst
-echo "[+] $(wc -l < targets.lst) live services"`,
-    `package main
+T=corp.example
+mkdir -p loot/$T && cd loot/$T
+
+subfinder -d $T -silent | anew subs.txt
+cat subs.txt | dnsx -silent -a -resp | tee resolved.txt
+cat subs.txt | httpx -silent -title -tech-detect -status-code > web.txt
+naabu -list subs.txt -top-ports 1000 -silent | anew ports.txt
+nuclei -l web.txt -severity medium,high,critical -o nuclei.txt
+echo "[+] $(wc -l < subs.txt) subdomains, $(wc -l < ports.txt) open ports"` },
+    { lang: "bash", file: "ad_enum.sh", src: `#!/usr/bin/env bash
+DC=10.13.37.10; D=corp.example; U=jdoe
+
+nxc smb 10.13.37.0/24 --gen-relay-list relay.txt
+nxc ldap $DC -u $U -p "$PASS" --users --groups > ldap.txt
+GetUserSPNs.py $D/$U:"$PASS" -dc-ip $DC -request -outputfile tgs.hash
+GetNPUsers.py $D/ -usersfile users.txt -no-pass -dc-ip $DC > asrep.hash
+bloodhound-python -d $D -u $U -p "$PASS" -ns $DC -c All --zip
+echo "[+] collection done: $(ls *.zip)"` },
+    { lang: "c", file: "xor_decode.c", src: `#include <stdio.h>
+#include <string.h>
+
+/* decode a config blob found in the sample */
+static const unsigned char blob[] = {
+    0x1b, 0x2e, 0x3f, 0x7a, 0x30, 0x35, 0x2e, 0x7a,
+    0x34, 0x35, 0x3c, 0x7a, 0x2e, 0x32, 0x3f, 0x7a
+};
+
+int main(void) {
+    unsigned char key = 0x5a, out[sizeof blob + 1];
+    for (size_t i = 0; i < sizeof blob; i++)
+        out[i] = blob[i] ^ key;
+    out[sizeof blob] = 0;
+    printf("[+] key 0x%02x -> \\"%s\\"\\n", key, out);
+    return 0;
+}` },
+    { lang: "go", file: "portscan.go", src: `package main
 
 import (
-    "crypto/sha256"
     "fmt"
+    "net"
     "sync"
+    "time"
 )
 
-func worker(id int, jobs <-chan string, out chan<- string, wg *sync.WaitGroup) {
-    defer wg.Done()
-    for w := range jobs {
-        h := sha256.Sum256([]byte(w))
-        if h[0] == 0 && h[1] == 0 { out <- fmt.Sprintf("[%d] %s %x", id, w, h) }
+func main() {
+    var wg sync.WaitGroup
+    sem := make(chan struct{}, 1024)
+    for p := 1; p <= 65535; p++ {
+        wg.Add(1); sem <- struct{}{}
+        go func(port int) {
+            defer wg.Done(); defer func() { <-sem }()
+            c, err := net.DialTimeout("tcp", fmt.Sprintf("10.13.37.20:%d", port), 800*time.Millisecond)
+            if err == nil { fmt.Printf("[+] %d/tcp open\\n", port); c.Close() }
+        }(p)
     }
-}`,
-    `Connect-MgGraph -Scopes "Directory.Read.All","AuditLog.Read.All"
-Get-MgAuditLogSignIn -Filter "status/errorCode ne 0" -Top 200 |
-    Group-Object UserPrincipalName |
-    Sort-Object Count -Descending |
-    Select-Object -First 10 Name, Count`,
-    `fn decrypt_block(block: &mut [u8; 16], key: &[u8; 32]) {
-    let mut round_keys = expand_key(key);
-    add_round_key(block, &round_keys[14]);
-    for round in (1..14).rev() {
-        inv_shift_rows(block);
-        inv_sub_bytes(block);
-        add_round_key(block, &round_keys[round]);
-        inv_mix_columns(block);
+    wg.Wait()
+}` },
+    { lang: "rust", file: "ntlm.rs", src: `use md4::{Digest, Md4};
+
+fn nt_hash(password: &str) -> String {
+    let utf16: Vec<u8> = password.encode_utf16().flat_map(|c| c.to_le_bytes()).collect();
+    hex::encode(Md4::digest(&utf16))
+}
+
+fn main() {
+    let target = "8846f7eaee8fb117ad06bdd830b7586c";
+    for word in include_str!("wordlist.txt").lines() {
+        if nt_hash(word) == target {
+            println!("[+] NT hash match: {word}");
+            break;
+        }
     }
-}`
+}` },
+    { lang: "ruby", file: "auxiliary_check.rb", src: `class MetasploitModule < Msf::Auxiliary
+  include Msf::Exploit::Remote::HttpClient
+  include Msf::Auxiliary::Scanner
+
+  def initialize(info = {})
+    super(update_info(info,
+      'Name'        => 'Example Appliance Version Scanner',
+      'Description' => 'Reports the firmware version exposed by the login page.',
+      'License'     => MSF_LICENSE))
+    register_options([Opt::RPORT(443), OptBool.new('SSL', [true, 'Use TLS', true])])
+  end
+
+  def run_host(ip)
+    res = send_request_cgi('uri' => '/login', 'method' => 'GET')
+    return unless res && res.body =~ /fw-(\\d+\\.\\d+\\.\\d+)/
+    print_good("#{ip} - firmware #{$1}")
+    report_note(host: ip, type: 'appliance.version', data: $1)
+  end
+end` },
+    { lang: "lua", file: "http-banner.nse", src: `local http = require "http"
+local shortport = require "shortport"
+local stdnse = require "stdnse"
+
+description = [[Grabs the Server header and page title.]]
+categories = {"discovery", "safe"}
+
+portrule = shortport.http
+
+action = function(host, port)
+  local r = http.get(host, port, "/")
+  if not r or not r.status then return nil end
+  local title = r.body and r.body:match("<title>(.-)</title>") or "-"
+  return stdnse.format_output(true, {
+    "status: " .. r.status,
+    "server: " .. (r.header["server"] or "?"),
+    "title:  " .. title })
+end` },
+    { lang: "asm", file: "decoder.asm", src: `; x86-64 -- XOR string decoder (NASM)
+section .data
+    msg  db 0x32,0x3f,0x36,0x36,0x35,0x76,0x7a,0x2d,0x35,0x28,0x36,0x3e,0x5a
+    len  equ $ - msg
+section .text
+global _start
+_start:
+    xor  rcx, rcx
+.loop:
+    xor  byte [msg + rcx], 0x5a
+    inc  rcx
+    cmp  rcx, len
+    jne  .loop
+    mov  rax, 1          ; sys_write
+    mov  rdi, 1
+    lea  rsi, [msg]
+    mov  rdx, len
+    syscall
+    mov  rax, 60         ; sys_exit
+    xor  rdi, rdi
+    syscall` },
+    { lang: "powershell", file: "Find-Kerberoastable.ps1", src: `# audit: comptes de service avec SPN et mot de passe ancien
+Get-ADUser -LDAPFilter "(&(servicePrincipalName=*)(!(samAccountName=krbtgt)))" \`
+    -Properties servicePrincipalName, pwdLastSet, adminCount |
+  Select-Object SamAccountName, adminCount,
+    @{ n = 'PwdAgeDays'; e = { ((Get-Date) - [datetime]::FromFileTime($_.pwdLastSet)).Days } },
+    @{ n = 'SPN'; e = { $_.servicePrincipalName -join ';' } } |
+  Sort-Object PwdAgeDays -Descending |
+  Format-Table -AutoSize` },
+    { lang: "javascript", file: "xss_probe.js", src: `// collect reflected parameters on the in-scope app
+const scope = "https://app.corp.example";
+const marker = "pb" + Math.random().toString(36).slice(2, 8);
+
+for (const path of ["/search", "/profile", "/help"]) {
+  for (const p of ["q", "id", "redirect", "lang"]) {
+    const url = \`\${scope}\${path}?\${p}=\${marker}\`;
+    const body = await (await fetch(url)).text();
+    if (body.includes(marker)) {
+      const ctx = body.slice(body.indexOf(marker) - 30, body.indexOf(marker) + 30);
+      console.log("[reflected]", path, p, JSON.stringify(ctx));
+    }
+  }
+}` },
+    { lang: "sql", file: "sqlmap_dump.sql", src: `-- sqlmap -u "https://shop.corp.example/item?id=7" --dbms=mysql --dump -T users
+-- [INFO] the back-end DBMS is MySQL >= 8.0
+-- [INFO] fetching columns for table 'users' in database 'shop'
+SELECT id, email, role, password_hash
+FROM shop.users
+WHERE role IN ('admin', 'support')
+ORDER BY last_login DESC
+LIMIT 25;
+-- [INFO] table 'shop.users' dumped to CSV file
+-- [INFO] 25 entries, hashes recognised as bcrypt (\$2y\$)` }
   ];
+  const CODE_LANGS = ["python", "bash", "c", "go", "rust", "ruby", "lua", "asm", "powershell", "javascript", "sql"];
 
   const TITLES = ["CRYPTOBREAKER", "NEURAL TRACE", "SAT UPLINK", "GHOST PROTOCOL", "DARKNET RELAY", "ICE BREAKER", "ZERO DAY", "BLACK ICE", "ROOTKIT", "SPECTRE", "HYDRA", "CHIMERA", "OVERRIDE", "MAINFRAME", "KRAKEN"];
   const BANNERS = ["ACCESS GRANTED", "ACCESS DENIED", "SYSTEM BREACH", "FIREWALL DOWN", "UPLOAD COMPLETE", "TRACE DETECTED", "ROOT ACCESS", "DECRYPTED", "INTRUSION", "LOCKDOWN"];
@@ -264,16 +383,16 @@ Get-MgAuditLogSignIn -Filter "status/errorCode ne 0" -Top 200 |
   // Un long texte continu pour « hacker typer » / one long text for the typer.
   function typerText() {
     const parts = [];
-    const code = CODE.slice().sort(() => Math.random() - 0.5);
+    const code = CODE.filter((c) => c.lang !== "powershell").sort(() => Math.random() - 0.5);
     for (const c of code) {
-      parts.push(c);
+      parts.push(c.src);
       const t = pick(TERMINAL)();
       parts.push(t.prompt + t.cmd + "\n" + t.out.join("\n"));
     }
     return parts.join("\n\n") + "\n\n";
   }
 
-  window.PiBoardHackerCorpus = { rnd, pick, hex, HEX, ip, port, HOSTS, USERS, PROCS, WORDS, TERMINAL, CODE, TITLES, BANNERS, TASKS, CITIES, SHA, typerText };
+  window.PiBoardHackerCorpus = { rnd, pick, hex, HEX, ip, port, HOSTS, USERS, PROCS, WORDS, TERMINAL, CODE, CODE_LANGS, TITLES, BANNERS, TASKS, CITIES, SHA, typerText };
 })();
 
 /* Partie 3/4 : composants / components (1.190.0)
@@ -475,11 +594,11 @@ Get-MgAuditLogSignIn -Filter "status/errorCode ne 0" -Top 200 |
   /* --- Terminaux --- */
   def("terminal", {
     cat: "term", w: 18, h: 14,
-    opts: [{ k: "shell", type: "select", def: "mix", values: ["mix", "bash", "powershell", "azure", "kali", "python"] }],
+    opts: [{ k: "shell", type: "select", def: "mix", values: ["mix", "kali", "bash", "python", "azure", "powershell"] }],
     title: (c) => (c.o.shell === "powershell" ? "Windows PowerShell" : (pick(["root@", "admin@", "ghost@"]) + pick(C.HOSTS).toLowerCase() + ": ~")),
     make(c) {
       const want = c.o.shell || "mix";
-      const ok = (t) => want === "mix"
+      const ok = (t) => (want === "mix" && (!/PS /.test(t.prompt) || Math.random() < 0.15))
         || (want === "powershell" && /PS /.test(t.prompt)) || (want === "bash" && t.prompt === "$ ")
         || (want === "azure" && /^az |kubectl/.test(t.cmd)) || (want === "kali" && /kali|msf/.test(t.prompt))
         || (want === "python" && /^>>>|python3/.test(t.prompt + t.cmd));
@@ -491,18 +610,19 @@ Get-MgAuditLogSignIn -Filter "status/errorCode ne 0" -Top 200 |
       });
     }
   });
-  const KW = /\b(def|import|from|for|in|return|with|as|function|async|await|const|let|var|if|else|while|foreach|static|int|void|uint32_t|fn|mut|package|func|range|SELECT|FROM|JOIN|WHERE|AND|ORDER|BY|LIMIT|resource|true|false|True|False|null|None|set|done|do|echo)\b/g;
+  const KW = /\b(def|import|class|end|local|then|nil|require|mov|xor|inc|cmp|jne|syscall|section|global|use|async|from|for|in|return|with|as|function|async|await|const|let|var|if|else|while|foreach|static|int|void|uint32_t|fn|mut|package|func|range|SELECT|FROM|JOIN|WHERE|AND|ORDER|BY|LIMIT|resource|true|false|True|False|null|None|set|done|do|echo)\b/g;
   const hl = (line) => esc(line).replace(/(&quot;[^&]*&quot;|'[^']*')/g, '<span class="phk-s">$1</span>').replace(KW, '<span class="phk-k">$1</span>').replace(/(#[^\n]*|\/\/[^\n]*)$/, '<span class="phk-c">$1</span>');
-  const CODE_LANG = ["python", "powershell", "c", "terraform", "sql", "javascript", "bash", "go", "powershell", "rust"];
-  const CODE_FILE = ["payload.py", "audit-dc.ps1", "chacha.c", "vault.tf", "query.sql", "exfil.js", "scan.sh", "miner.go", "signins.ps1", "aes.rs"];
   def("code", {
     cat: "term", w: 18, h: 16,
-    opts: [{ k: "lang", type: "select", def: "mix", values: ["mix", "python", "powershell", "c", "terraform", "sql", "javascript", "bash", "go", "rust"] }],
-    title: (c) => { const i = c.o.lang && c.o.lang !== "mix" ? CODE_LANG.indexOf(c.o.lang) : rnd(CODE_FILE.length); return CODE_FILE[i] || "main.py"; },
+    opts: [{ k: "lang", type: "select", def: "mix", values: ["mix"].concat(C.CODE_LANGS) }],
+    title: (c) => { const l = c.o.lang && c.o.lang !== "mix" ? c.o.lang : null; const pool = C.CODE.filter((x) => !l || x.lang === l); return (pick(pool.length ? pool : C.CODE)).file; },
     make(c) {
-      const pool = C.CODE.map((src, i) => ({ src, lang: CODE_LANG[i] })).filter((x) => !c.o.lang || c.o.lang === "mix" || x.lang === c.o.lang);
+      /* « Mélange » : PowerShell reste rare (peu utilisé en vrai pentest).
+         "Mix": PowerShell stays rare. */
+      const mix = !c.o.lang || c.o.lang === "mix";
+      const pool = C.CODE.filter((x) => (mix ? (x.lang !== "powershell" || Math.random() < 0.15) : x.lang === c.o.lang));
       let ln = 0;
-      const next = () => { const s = pick(pool.length ? pool : C.CODE.map((src) => ({ src }))).src.split("\n"); return { lines: s, i: 0 }; };
+      const next = () => { const s = pick(pool.length ? pool : C.CODE).src.split("\n"); return { lines: s, i: 0 }; };
       // Le « courant » est une ligne de code / the current item is one line.
       let blk = next();
       const nextLine = () => {
@@ -1288,7 +1408,7 @@ Get-MgAuditLogSignIn -Filter "status/errorCode ne 0" -Top 200 |
      [type, x, y, w, h, options supplementaires]. */
   const PRESETS = {
     soc: [["siem", 0, 0, 30, 16], ["map", 30, 0, 18, 14], ["ids", 0, 16, 26, 12], ["htop", 26, 14, 22, 18], ["cve", 0, 28, 24, 12], ["clocks", 24, 32, 24, 8], ["radar", 0, 40, 14, 8, { scope: false }], ["countdown", 14, 40, 10, 8]],
-    pentest: [["nmap", 0, 0, 20, 18], ["bloodhound", 20, 0, 28, 20], ["kerberos", 0, 18, 22, 16], ["hashcat", 22, 20, 18, 16], ["terminal", 26, 34, 22, 14, { shell: "powershell" }], ["metasploit", 0, 34, 24, 14], ["ascii", 34, 20, 14, 6, { text: "PWNED" }]],
+    pentest: [["nmap", 0, 0, 20, 18], ["bloodhound", 20, 0, 28, 20], ["kerberos", 0, 18, 22, 16], ["hashcat", 22, 20, 18, 16], ["terminal", 26, 34, 22, 14, { shell: "kali" }], ["metasploit", 0, 34, 24, 14], ["ascii", 34, 20, 14, 6, { text: "PWNED" }]],
     movie: [["terminal", 2, 2, 22, 18], ["code", 20, 6, 22, 20], ["progress", 6, 22, 20, 14], ["cracker", 28, 28, 18, 12], ["map", 0, 34, 26, 14], ["hexdump", 30, 0, 18, 12], ["radar", 36, 14, 12, 12, { scope: false }]],
     wall: [["wireshark", 0, 0, 30, 16], ["sdr", 30, 0, 18, 16], ["topology", 0, 16, 18, 16], ["globe", 18, 16, 12, 16], ["aircrack", 30, 16, 18, 16], ["shodan", 0, 32, 24, 16], ["tcpdump", 24, 32, 24, 16]],
     single: [["terminal", 0, 0, 48, 48]]
@@ -1420,7 +1540,14 @@ Get-MgAuditLogSignIn -Filter "status/errorCode ne 0" -Top 200 |
       /* En edition, les gestes sur nos commandes ne doivent pas atteindre
          la tuile (Gridstack la deplacerait). Gestures on our controls must
          not reach the tile. */
-      this.stopper = (e) => { if (e.target && e.target.closest && e.target.closest(".phk-ctl")) e.stopPropagation(); };
+      /* En édition, TOUT geste sur un composant ou la barre d'outils reste dans
+         la tuile (sinon Gridstack déplace la tuile et le clic ouvre ses réglages).
+         While editing, every gesture on a component or the toolbar stays here. */
+      this.stopper = (e) => {
+        const t = e.target && e.target.closest ? e.target : null;
+        if (!t) return;
+        if (t.closest(".phk-ctl") || (this.editing && t.closest(".phk-win, .phk-toolbar"))) e.stopPropagation();
+      };
       for (const ev of ["mousedown", "touchstart", "pointerdown", "click", "dblclick"]) root.addEventListener(ev, this.stopper);
       this._onEdit = (e) => this.setEditing(!!(e && e.detail && e.detail.editing));
       document.addEventListener("piboard:editing", this._onEdit);

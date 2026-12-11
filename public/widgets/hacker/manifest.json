@@ -1,6 +1,6 @@
 {
   "id": "hacker",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "name": {
     "fr": "Écran de hacker",
     "en": "Hacker screen"
@@ -86,8 +86,8 @@
         }
       ],
       "hint": {
-        "fr": "Couleur des composants réglés sur « Couleur de la tuile ». Chaque composant peut avoir la sienne.",
-        "en": "Colour of the components set to \"Tile colour\". Each component can have its own."
+        "fr": "Les composants ne se règlent pas ici : passez le tableau en mode édition, puis utilisez la barre « ＋ Composant / ▦ Dispositions » en bas à gauche de la tuile et les boutons sur la barre de titre de chaque composant.",
+        "en": "Components are not set here: switch the board to edit mode, then use the \"＋ Component / ▦ Layouts\" bar at the bottom left of the tile and the buttons on each component's title bar."
       }
     },
     {
@@ -531,6 +531,24 @@
         "fr": "Petit bouton clavier en bas à droite : ouvre une fenêtre plein écran où chaque touche frappée fait apparaître du code.",
         "en": "Small keyboard button at the bottom right: opens a full-screen window where every key you hit makes code appear."
       }
+    },
+    {
+      "key": "saverUse",
+      "type": "checkbox",
+      "default": false,
+      "label": {
+        "fr": "Composition utilisée par l'écran de veille",
+        "en": "Composition used by the screen saver"
+      },
+      "group": {
+        "fr": "Autres",
+        "en": "Other"
+      },
+      "hint": {
+        "fr": "L'écran de veille « Écran de hacker » reprend cette tuile (sinon la première tuile Écran de hacker). Le mode de veille se choisit dans Réglages → Écran de veille / Diaporama.",
+        "en": "The \"Hacker screen\" screen saver reuses this tile (otherwise the first Hacker screen tile). The saver mode is chosen in Settings → Screen saver / Slideshow."
+      }
     }
-  ]
+  ],
+  "editTapOpensSettings": false
 }

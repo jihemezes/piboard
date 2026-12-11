@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.190.1
+
+- **Écran de hacker : la composition était inutilisable.** En mode édition, PiBoard rend le contenu des tuiles inerte
+  (`body.editing .tile-body { pointer-events: none }`) : composants, outils et barre « ＋ Composant » s'affichaient mais
+  ne recevaient aucun clic, qui traversait jusqu'à la tuile et ouvrait ses réglages (même cause que le recadrage de la
+  tuile Image). Correctif : composants, outils, poignée et barre rendus sensibles au pointeur en édition ; tout geste
+  sur un composant reste dans la tuile (Gridstack ne déplace plus la tuile) ; `editTapOpensSettings: false` (réglages
+  par le bouton ⚙ de la tuile). Test de non-régression sur la feuille de style et vérification en vrai navigateur.
+- Code « pentest » crédible : 14 extraits en 11 langages (Python, Bash, C, Go, Rust, Ruby/Metasploit, Lua/Nmap NSE,
+  assembleur x86-64, PowerShell, JavaScript, SQL/sqlmap) — reconnaissance, analyse de sorties, cassage sur liste de
+  mots fictive, squelettes de modules, rien de fonctionnel offensif. PowerShell réduit à un extrait et rare en
+  « Mélange » (terminal compris) ; terminal Kali enrichi (NetExec, ffuf, John, sqlmap, gobuster) ; disposition
+  Pentest AD avec un terminal Kali.
+- Nouveau réglage de tuile « Composition utilisée par l'écran de veille » ; indication dans la fenêtre de réglages
+  expliquant où se règlent les composants. Aide FR/EN.
+
 ## 1.190.0
 
 - **Écran de hacker composé.** Jean-Michel veut une tuile plus personnalisable, sur le modèle des cartes F1/MotoGP :
